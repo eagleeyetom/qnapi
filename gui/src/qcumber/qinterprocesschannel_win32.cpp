@@ -143,9 +143,14 @@ void QInterProcessChannel::sendMessage(const QByteArray& msg) {
     \brief Closes the communication channel
 */
 void QInterProcessChannel::close() {
-  if (serverMode) {
-    // if we want to quit pipe server thread, we have to send --quit message
+  if (!serverMode) return;
+
+  // if we want to quit pipe server thread, we have to send --quit message;
+  // it is lost when the thread has not created its pipe yet, so repeat it
+  // until the thread ends, as it must not outlive this object
+  for (int i = 0; i < 25 && isRunning(); ++i) {
     sendMessage(QString("--quit"));
+    if (wait(200)) break;
   }
 }
 
