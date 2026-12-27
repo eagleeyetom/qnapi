@@ -12,6 +12,13 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ## [Unreleased]
 
+### Added
+
+- Downloaded subtitles get a language code in the file name (e.g.
+  `movie.en.srt`), so that media players recognize their language. It can be
+  turned off in the General options tab (`qnapi/language_tag`). Directory scan
+  recognizes such files in the preferred language.
+
 ## [0.3.0] - 2026-10-08
 
 First release of the maintained fork. A free

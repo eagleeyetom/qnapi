@@ -84,6 +84,8 @@ class QNapi {
   QList<QSharedPointer<SubtitleDownloadEngine>> enginesList;
   QList<SubtitleInfo> subtitlesList;
   QSharedPointer<SubtitleDownloadEngine> currentEngine;
+  // jezyk ostatnio pobranych napisow
+  QString currentLang;
 
   // najlepszy indeks napisow
   int theBestIdx;

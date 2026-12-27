@@ -54,6 +54,7 @@ class ScanFilesThread : public QNapiThread {
 
   QSharedPointer<const StaticConfig> staticConfig;
   QString searchPath;
+  QString languageTag;
   QStringList scanFilters, skipFilters;
   bool skipIfSubtitlesExists, followSymLinks;
   QSet<QString> visited;

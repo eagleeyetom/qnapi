@@ -114,8 +114,7 @@ EncodingUtils::EncodingUtils() {
          << "ISO-8859-13"
          << "ISO-8859-16"
          << "ISO-8859-2"
-         << "windows-1250"
-         << "UTF-8";
+         << "windows-1250";
 }
 
 QString EncodingUtils::replaceDiacriticsWithASCII(const QString &str) const {
@@ -135,10 +134,18 @@ QString EncodingUtils::replaceDiacriticsWithASCII(const QString &str) const {
 
 QString EncodingUtils::detectBufferEncoding(const QByteArray &buffer) const {
   QTextCodec::ConverterState state;
-  QTextCodec::codecForName("UTF-8")->toUnicode(buffer.constData(),
-                                               buffer.length(), &state);
+  const QString utf8Text = QTextCodec::codecForName("UTF-8")->toUnicode(
+      buffer.constData(), buffer.length(), &state);
 
   if (state.invalidChars == 0) return "UTF-8";
+
+  // a few damaged bytes do not make a UTF-8 file something else, while text in
+  // a single-byte encoding hardly ever forms valid multi-byte sequences
+  const auto validNonAscii =
+      std::count_if(utf8Text.cbegin(), utf8Text.cend(), [](QChar c) {
+        return c.unicode() > 0x7F && c != QChar(QChar::ReplacementCharacter);
+      });
+  if (validNonAscii > state.invalidChars) return "UTF-8";
 
   int bestMatch = 0;
   QString from;

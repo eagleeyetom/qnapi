@@ -164,6 +164,7 @@ bool QNapi::download(int i) {
   if (i < 0 || i >= subtitlesList.size()) return false;
   SubtitleInfo s = subtitlesList[i];
   currentEngine = engineByName(s.engine);
+  currentLang = s.lang;
   if (!currentEngine) return false;
   bool result = currentEngine->download(s.id);
   collectEngineError(currentEngine, result ? engineNotices : engineErrors);
@@ -180,7 +181,7 @@ bool QNapi::matchSubtitles() {
     QSharedPointer<const SubtitleMatcher> matcher =
         LibQNapi::subtitleMatcher(config);
     return matcher->matchSubtitles(currentEngine->subtitlesTmp,
-                                   currentEngine->movie);
+                                   currentEngine->movie, currentLang);
   }
 
   return false;

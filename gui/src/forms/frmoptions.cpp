@@ -346,6 +346,7 @@ void frmOptions::writeConfig() {
               ui.cbLangBackup->itemData(ui.cbLangBackup->currentIndex())
                   .toString())
           .setNoBackup(ui.cbNoBackup->isChecked())
+          .setLanguageTagEnabled(ui.cbLanguageTag->isChecked())
           .setQuietBatch(ui.cbQuietBatch->isChecked())
           .setSearchPolicy(
               static_cast<SearchPolicy>(ui.cbSearchPolicy->currentIndex()))
@@ -418,6 +419,7 @@ void frmOptions::readConfig(const QNapiConfig &config) {
   ui.cbLangBackup->setCurrentIndex(ui.cbLangBackup->findData(
       SubtitleLanguage(config.generalConfig().backupLanguage()).toTwoLetter()));
   ui.cbNoBackup->setChecked(config.generalConfig().noBackup());
+  ui.cbLanguageTag->setChecked(config.generalConfig().languageTagEnabled());
   ui.cbQuietBatch->setChecked(config.generalConfig().quietBatch());
 
   ui.twEngines->clear();

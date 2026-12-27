@@ -26,20 +26,23 @@ class SubtitleMatcher : public QObject {
   SubtitleMatcher(bool _noBackup, bool _isPostProcessingEnabled,
                   QString _ppSubFormat, QString _ppSubExtension,
                   bool _changePermissions, QString _changePermissionsTo,
+                  bool _languageTagEnabled,
                   const QSharedPointer<const SubtitleFormatsRegistry>
                       &subtitleFormatsRegistry);
 
   bool matchSubtitles(QString subtitlesTmpFilePath,
-                      QString targetMovieFilePath) const;
+                      QString targetMovieFilePath,
+                      QString language) const;
 
  private:
   QString selectTargetExtension(QFileInfo subtitlesTmpFileInfo) const;
   QString constructSubtitlePath(QString targetMovieFilePath,
-                                QString targetExtension,
+                                QString targetExtension, QString languageTag,
                                 QString baseSuffix = "") const;
   bool isWritablePath(QString path) const;
   void removeOrCopy(QString targetMoviefilePath,
-                    QString targetSubtitlesFilePath) const;
+                    QString targetSubtitlesFilePath,
+                    QString languageTag) const;
   bool dryCopy(QString srcFilePath, QString dstFilePath) const;
   void fixFilePermissions(QString targetSubtitlesFilePath,
                           QString changePermissionsTo) const;
@@ -50,6 +53,7 @@ class SubtitleMatcher : public QObject {
   QString ppSubExtension;
   bool changePermissions;
   QString changePermissionsTo;
+  bool languageTagEnabled;
 
   QSharedPointer<const SubtitleFormatsRegistry> subtitleFormatsRegistry;
 };

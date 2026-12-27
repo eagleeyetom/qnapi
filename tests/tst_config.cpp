@@ -33,6 +33,7 @@ class TestConfig : public QObject {
     QCOMPARE(general.searchPolicy(), SP_BREAK_IF_FOUND);
     QCOMPARE(general.downloadPolicy(), DP_SHOW_LIST_IF_NEEDED);
     QCOMPARE(general.changePermissionsTo(), QString("644"));
+    QVERIFY(general.languageTagEnabled());
 
     const PostProcessingConfig pp = config.postProcessingConfig();
     QVERIFY(pp.enabled());
@@ -69,7 +70,8 @@ class TestConfig : public QObject {
                                        .setBackupLanguage("en")
                                        .setSearchPolicy(SP_SEARCH_ALL)
                                        .setDownloadPolicy(DP_NEVER_SHOW_LIST)
-                                       .setTmpPath(tmp.path()))
+                                       .setTmpPath(tmp.path())
+                                       .setLanguageTagEnabled(false))
                  .setPostProcessingConfig(config.postProcessingConfig()
                                               .setEncodingTo("ISO-8859-2")
                                               .setSubFormat("mDVD")
@@ -94,6 +96,7 @@ class TestConfig : public QObject {
     QCOMPARE(read.generalConfig().searchPolicy(), SP_SEARCH_ALL);
     QCOMPARE(read.generalConfig().downloadPolicy(), DP_NEVER_SHOW_LIST);
     QCOMPARE(read.generalConfig().tmpPath(), tmp.path());
+    QVERIFY(!read.generalConfig().languageTagEnabled());
     QCOMPARE(read.postProcessingConfig().encodingTo(), QString("ISO-8859-2"));
     QCOMPARE(read.postProcessingConfig().subFormat(), QString("mDVD"));
     QCOMPARE(read.postProcessingConfig().removeLinesWords(),

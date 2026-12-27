@@ -50,6 +50,11 @@ class TestEncoding : public QObject {
     QTest::newRow("UTF-8 with BOM") << utf8Bom + polishUtf8 << "UTF-8";
     QTest::newRow("windows-1250") << polishCp1250 << "windows-1250";
     QTest::newRow("ISO-8859-2") << polishIso88592 << "ISO-8859-2";
+    // invalid as UTF-8, so UTF-8 must not win when no Polish letter is found
+    QTest::newRow("windows-1250 without Polish letters")
+        << QByteArray("f\xfcr \xe4 \xdf") << "windows-1250";
+    QTest::newRow("UTF-8 with a damaged byte")
+        << polishUtf8 + QByteArray("\xff") << "UTF-8";
   }
 
   void detectBufferEncoding() {

@@ -204,8 +204,48 @@ class TestQNapi : public QObject {
     QVERIFY(napi.ppEnabled());
     napi.postProcessSubtitles();
     QVERIFY(napi.matchSubtitles());
-    QCOMPARE(TestUtils::readFile(tmp.filePath("pp.txt")).replace("\r\n", "\n"),
+    QCOMPARE(TestUtils::readFile(tmp.filePath("pp.pl.txt")).replace("\r\n", "\n"),
              QByteArray("00:00:01: \xbf\xf3\xb3w\n"));
+  }
+
+  void languageTagInFileName_data() {
+    QTest::addColumn<bool>("enabled");
+    QTest::addColumn<QString>("lang");
+    QTest::addColumn<QString>("fileName");
+    QTest::newRow("preferred") << true << "pl" << "tag.pl.srt";
+    QTest::newRow("backup") << true << "en" << "tag.en.srt";
+    QTest::newRow("Portuguese-BR") << true << "pb" << "tag.pt-BR.srt";
+    QTest::newRow("unknown") << true << "xx" << "tag.srt";
+    QTest::newRow("disabled") << false << "pl" << "tag.srt";
+  }
+
+  void languageTagInFileName() {
+    QFETCH(bool, enabled);
+    QFETCH(QString, lang);
+    QFETCH(QString, fileName);
+
+    QTemporaryDir dir;
+    QString moviePath = dir.filePath("tag.avi");
+    TestUtils::writeFile(moviePath, "movie");
+    QNapiConfig cfg = config().setGeneralConfig(
+        config().generalConfig().setLanguageTagEnabled(enabled));
+    auto e = engine("A");
+    e->results[lang] = {{"a", SUBTITLE_GOOD}};
+    QNapi napi(cfg, Engines{e});
+    napi.setMoviePath(moviePath);
+    QVERIFY(napi.lookForSubtitles(lang));
+    napi.listSubtitles();
+    QVERIFY(napi.download(0));
+    QVERIFY(napi.unpack(0));
+    QVERIFY(napi.matchSubtitles());
+    QCOMPARE(QDir(dir.path()).entryList({"*.srt"}), QStringList({fileName}));
+
+    // the backup copy keeps the tag, so copies in different languages
+    // do not overwrite each other
+    QVERIFY(napi.matchSubtitles());
+    QString copyName = fileName;
+    copyName.replace(0, 3, "tag_copy");
+    QVERIFY(QFile::exists(dir.filePath(copyName)));
   }
 
   void searchStopsAtFirstEngineWithResults() {
@@ -280,7 +320,7 @@ class TestQNapi : public QObject {
     QCOMPARE(downloadForMovie(console, moviePath, 1, 1, config(), napi),
              int(EC_OK));
     QCOMPARE(e->downloadedNames, QStringList({"good"}));
-    QVERIFY(TestUtils::readFile(tmp.filePath("cli-ok.srt")).contains("good"));
+    QVERIFY(TestUtils::readFile(tmp.filePath("cli-ok.pl.srt")).contains("good"));
   }
 
   void cliExitCodeWhenNothingFound() {
