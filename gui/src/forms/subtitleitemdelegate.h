@@ -1,0 +1,35 @@
+/*****************************************************************************
+** QNapi
+** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+**
+** This program is free software; you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation; either version 2 of the License, or
+** (at your option) any later version.
+**
+** This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
+** WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+**
+*****************************************************************************/
+
+#ifndef __SUBTITLEITEMDELEGATE__H__
+#define __SUBTITLEITEMDELEGATE__H__
+
+#include <QStyledItemDelegate>
+
+// Draws the row background of the subtitles list: a colored bar and a light
+// tint show how well subtitles match, the text keeps the system color.
+class SubtitleItemDelegate : public QStyledItemDelegate {
+  Q_OBJECT
+
+ public:
+  enum { ResolutionRole = Qt::UserRole + 1 };
+
+  explicit SubtitleItemDelegate(QObject *parent = 0)
+      : QStyledItemDelegate(parent) {}
+
+  void paint(QPainter *painter, const QStyleOptionViewItem &option,
+             const QModelIndex &index) const override;
+};
+
+#endif

@@ -13,6 +13,7 @@
 *****************************************************************************/
 
 #include "frmconvert.h"
+#include "themecolors.h"
 #include "libqnapi.h"
 #include "movieinfo/movieinfoprovider.h"
 #include "qnapiopendialog.h"
@@ -97,10 +98,11 @@ void frmConvert::srcSubFileLoaded(const QString &srcSubFileName) {
     QString detectedFormat = subConverter.detectFormat(srcSubFileName);
     if (detectedFormat.isEmpty()) {
       ui.lbDetectedFormatValue->setText(tr("incorrect"));
-      ui.lbDetectedFormatValue->setStyleSheet("QLabel { color: red }");
+      ui.lbDetectedFormatValue->setStyleSheet(
+          "color: " + ThemeColors::bad(palette()).name());
     } else {
       ui.lbDetectedFormatValue->setText(detectedFormat);
-      ui.lbDetectedFormatValue->setStyleSheet("QLabel { color: black }");
+      ui.lbDetectedFormatValue->setStyleSheet("");
     }
     srcFormat = detectedFormat;
   } else {

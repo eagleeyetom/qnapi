@@ -50,12 +50,25 @@ void subDataWidget::setSubData(QString name, QString ext, const QIcon &langIcon,
                                const QIcon &engineIcon) {
   this->clearAll();
 
-  ui->place1->setSizePolicy(QSizePolicy::MinimumExpanding,
-                            QSizePolicy::Preferred);
+  // long names are shortened to the width of the list, see resizeEvent()
+  ui->place1->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  static_cast<QHBoxLayout *>(layout())->setStretchFactor(ui->place1, 1);
   ui->place2->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
 
+  elidedName = name;
+  setToolTip(name);
+  ui->place1->setTextFormat(Qt::PlainText);
   ui->place1->setText(name);
   ui->place2->setText(ext);
   ui->place3->setPixmap(langIcon.pixmap(16));
   ui->place4->setPixmap(engineIcon.pixmap(16));
+}
+
+void subDataWidget::resizeEvent(QResizeEvent *event) {
+  QWidget::resizeEvent(event);
+  if (elidedName.isEmpty()) return;
+
+  layout()->activate();
+  ui->place1->setText(ui->place1->fontMetrics().elidedText(
+      elidedName, Qt::ElideMiddle, ui->place1->width()));
 }

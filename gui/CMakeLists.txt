@@ -8,6 +8,7 @@ set(QNAPI_GUI_SOURCES
     src/qnapiopendialog.h
     src/qnapithread.h
     src/qcheckedlistwidget.h
+    src/themecolors.h
     src/forms/frmabout.cpp
     src/forms/frmabout.h
     src/forms/frmconvert.cpp
@@ -30,6 +31,8 @@ set(QNAPI_GUI_SOURCES
     src/forms/frmsummary.h
     src/forms/subdatawidget.cpp
     src/forms/subdatawidget.h
+    src/forms/subtitleitemdelegate.cpp
+    src/forms/subtitleitemdelegate.h
     src/qcumber/qcumber.h
     src/qcumber/qmanagedrequest.cpp
     src/qcumber/qmanagedrequest.h

@@ -16,6 +16,7 @@
 
 #include "frmlistsubtitles.h"
 #include "subdatawidget.h"
+#include "subtitleitemdelegate.h"
 
 #include <QGuiApplication>
 #include <QScreen>
@@ -26,6 +27,9 @@ frmListSubtitles::frmListSubtitles(QWidget *parent, Qt::WindowFlags f)
     : QDialog(parent, f),
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
   ui.setupUi(this);
+
+  ui.twSubtitles->setItemDelegate(new SubtitleItemDelegate(ui.twSubtitles));
+  ui.twSubtitles->setMouseTracking(true);
 
   QRect position = frameGeometry();
   position.moveCenter(
@@ -46,16 +50,13 @@ void frmListSubtitles::setSubtitlesList(QList<SubtitleInfo> list) {
   foreach (SubtitleInfo s, list) {
     bool highlight = (s.resolution != SUBTITLE_UNKNOWN);
 
-    QBrush brush((s.resolution == SUBTITLE_GOOD) ? QColor(qRgb(200, 255, 200))
-                                                 : QColor(qRgb(255, 200, 200)));
-
     QListWidgetItem *listItem = new QListWidgetItem();
 
     ui.twSubtitles->addItem(listItem);
 
     subDataWidget *subData = new subDataWidget();
 
-    if (highlight) listItem->setBackground(brush);
+    listItem->setData(SubtitleItemDelegate::ResolutionRole, s.resolution);
 
     QString lang_path = QString(":/languages/") + s.lang + ".png";
 

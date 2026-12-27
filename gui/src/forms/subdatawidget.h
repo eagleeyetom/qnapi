@@ -32,8 +32,12 @@ class subDataWidget : public QWidget {
   void clearAll();
   ~subDataWidget();
 
+ protected:
+  void resizeEvent(QResizeEvent *event);
+
  private:
   Ui::subDataWidget *ui;
+  QString elidedName;
 };
 
 #endif  // SUBDATAWIDGET_H

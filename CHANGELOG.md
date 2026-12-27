@@ -19,6 +19,12 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
   turned off in the General options tab (`qnapi/language_tag`). Directory scan
   recognizes such files in the preferred language.
 
+### Fixed
+
+- Subtitles list, converter, options and About window are readable with a dark
+  system theme. Matching and not matching subtitles are marked with a colored
+  bar and a light tint, and long names are shortened to fit the list.
+
 ## [0.3.0] - 2026-10-08
 
 First release of the maintained fork. A free

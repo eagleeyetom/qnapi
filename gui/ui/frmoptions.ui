@@ -276,9 +276,6 @@
            <pointsize>10</pointsize>
           </font>
          </property>
-         <property name="styleSheet">
-          <string notr="true">color: red;</string>
-         </property>
          <property name="text">
           <string>UI Language change will be applied on next application launch</string>
          </property>

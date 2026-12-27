@@ -13,6 +13,7 @@
 *****************************************************************************/
 
 #include "frmoptions.h"
+#include "themecolors.h"
 
 #include "config/qnapiconfig.h"
 
@@ -38,6 +39,9 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
       subtitleFormatsRegistry(LibQNapi::subtitleFormatsRegistry()),
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
   ui.setupUi(this);
+
+  ui.lbUiLangChangeNotice->setStyleSheet(
+      "color: " + ThemeColors::bad(palette()).name());
 
   ui.cbUiLanguage->setItemData(0, "", Qt::UserRole);
   ui.cbUiLanguage->setItemData(1, QLocale(QLocale::English).name(),
@@ -122,8 +126,10 @@ frmOptions::~frmOptions() {}
 
 void frmOptions::le7zPathChanged() {
   QFileInfo f(ui.le7zPath->text());
-  ui.le7zPath->setStyleSheet(f.isFile() && f.isExecutable() ? ""
-                                                            : "color:red;");
+  ui.le7zPath->setStyleSheet(
+      f.isFile() && f.isExecutable()
+          ? QString()
+          : "color: " + ThemeColors::bad(palette()).name());
 }
 
 void frmOptions::select7zPath() {
@@ -143,7 +149,10 @@ void frmOptions::select7zPath() {
 
 void frmOptions::leTmpPathChanged() {
   QFileInfo f(ui.leTmpPath->text());
-  ui.leTmpPath->setStyleSheet(f.isDir() && f.isWritable() ? "" : "color:red;");
+  ui.leTmpPath->setStyleSheet(
+      f.isDir() && f.isWritable()
+          ? QString()
+          : "color: " + ThemeColors::bad(palette()).name());
 }
 
 void frmOptions::selectTmpPath() {
