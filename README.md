@@ -27,6 +27,9 @@ is required):
 * `qnapi-linux-x86_64` - AppImage and Debian package
 * `qnapi-macos` - macOS disk image (Apple silicon)
 
+The macOS app is not notarized by Apple, so macOS blocks it the first time. Try to open
+it once, then allow it in *System Settings > Privacy & Security > Open Anyway*.
+
 These runs do not publish anything. A GitHub Release is created only when a version
 tag such as `0.3.0` or `0.3.0-rc1` is pushed.
 

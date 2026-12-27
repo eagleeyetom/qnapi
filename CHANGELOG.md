@@ -27,6 +27,8 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 - Memory corruption at every start on Windows: the code creating the
   single-instance channel used the class layout of the Linux/macOS version. The
   program often crashed on exit, e.g. with `--version`.
+- The macOS app is signed again (ad hoc) after the Qt libraries are copied into
+  it, as Apple silicon Macs refuse programs without a valid signature.
 
 ## [0.3.0] - 2026-10-08
 
