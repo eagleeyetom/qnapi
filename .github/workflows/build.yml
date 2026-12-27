@@ -171,7 +171,32 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+      # temporary: why connecting to a closed local port does not fail at once
+      - name: Diagnose refused connections
+        if: ${{ !cancelled() }}
+        run: |
+          set +e
+          sw_vers; uname -m
+          /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+          /usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode
+          sysctl net.inet.tcp.blackhole
+          python3 - <<'EOF'
+          import socket, time
+          for closed_listener in (False, True):
+              for i in range(3):
+                  s = socket.socket(); s.bind(("127.0.0.1", 0))
+                  if closed_listener: s.listen()
+                  port = s.getsockname()[1]; s.close()
+                  c = socket.socket(); c.settimeout(8); t = time.time()
+                  try: c.connect(("127.0.0.1", port)); r = "connected"
+                  except OSError as e: r = repr(e)
+                  print("listener" if closed_listener else "never listened", port, r, round(time.time() - t, 3))
+          EOF
+          for i in 1 2 3; do build/bin/tst_opensubtitles connectionRefused || $(find build -name tst_opensubtitles -type f | head -1) connectionRefused; done
+          true
+
       - name: Smoke test
+        if: ${{ !cancelled() }}
         run: |
           build/bin/qnapic --help
           build/bin/QNapi.app/Contents/Resources/7za i > /dev/null
@@ -181,6 +206,7 @@ jobs:
           build/bin/qnapic --version | grep -E "^QNapi ${ver}$"
 
       - name: Deploy Qt and create the disk image
+        if: ${{ !cancelled() }}
         run: |
           cmake --build build --target macdeploy
           npm install -g appdmg && cmake --build build --target appdmg || {
@@ -190,6 +216,7 @@ jobs:
           mv build/QNapi.dmg "QNapi-$(sh scripts/version.sh).dmg"
 
       - name: Check the app in the disk image on Apple silicon
+        if: ${{ !cancelled() }}
         run: |
           mkdir mnt
           hdiutil attach -nobrowse -readonly -mountpoint mnt QNapi-*.dmg

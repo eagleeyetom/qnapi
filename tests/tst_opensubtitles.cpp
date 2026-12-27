@@ -411,7 +411,8 @@ class TestOpenSubtitles : public QObject {
     auto e = engine();
     e->setApiBaseUrl(QString("http://127.0.0.1:%1/api/v1").arg(unusedPort));
     QVERIFY(!e->lookForSubtitles("pl"));
-    QVERIFY(e->lastError().startsWith("OpenSubtitles: network error: "));
+    QVERIFY2(e->lastError().startsWith("OpenSubtitles: network error: "),
+             qPrintable(e->lastError()));
   }
 };
 
