@@ -15,7 +15,13 @@
 
 #include "qsingleapplication.h"
 
+// both headers define QInterProcessChannel, with different members: it has to be
+// the one that matches the compiled implementation
+#ifdef Q_OS_WIN
+#include "qinterprocesschannel_win32.h"
+#else
 #include "qinterprocesschannel.h"
+#endif
 #include "qmanagedrequest.h"
 
 #include <QStringList>

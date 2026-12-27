@@ -42,6 +42,9 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
 
   ui.lbUiLangChangeNotice->setStyleSheet(
       "color: " + ThemeColors::bad(palette()).name());
+  // the Windows 11 style leaves no space around longer button texts
+  ui.pbRestoreDefaults->setMinimumWidth(
+      ui.pbRestoreDefaults->sizeHint().width() + 20);
 
   ui.cbUiLanguage->setItemData(0, "", Qt::UserRole);
   ui.cbUiLanguage->setItemData(1, QLocale(QLocale::English).name(),
