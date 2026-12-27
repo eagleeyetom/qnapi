@@ -25,7 +25,7 @@ jobs:
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -80,7 +80,7 @@ jobs:
           dpkg-buildpackage -us -uc -b
           mkdir deb && mv ../qnapi_*.deb deb/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
           name: qnapi-linux-x86_64${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
@@ -96,7 +96,7 @@ jobs:
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install dependencies
         run: |
@@ -133,11 +133,11 @@ jobs:
 
   macos:
     name: macOS (Qt 6.8)
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -161,7 +161,9 @@ jobs:
           if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
             extra="-DQNAPI_DISPLAYABLE_VERSION=$QNAPI_DISPLAYABLE_VERSION"
           fi
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" $extra
+          # without a target the app would require the macOS version of the runner
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 $extra
 
       - name: Build
         run: cmake --build build
@@ -187,7 +189,7 @@ jobs:
           }
           mv build/QNapi.dmg "QNapi-$(sh scripts/version.sh).dmg"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
           name: qnapi-macos${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
@@ -200,7 +202,7 @@ jobs:
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -291,14 +293,14 @@ jobs:
           makensis /DAPPVER=$version win32\QNapi-setup.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
           name: qnapi-windows-x64${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
           path: win32/out/
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
           name: qnapi-windows-x64-installer${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}

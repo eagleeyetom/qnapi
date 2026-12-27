@@ -41,7 +41,7 @@ jobs:
       tags: ${{ steps.plan.outputs.tags }}
       dry_run: ${{ steps.plan.outputs.dry_run }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - id: plan
         env:
@@ -110,7 +110,7 @@ jobs:
     env:
       TAG: ${{ matrix.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check tag matches QNAPI_VERSION
         run: sh scripts/release-meta.sh check-tag "$TAG"
@@ -118,7 +118,7 @@ jobs:
       - name: Install zip
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: '*-${{ matrix.tag }}'
           path: artifacts
@@ -164,7 +164,7 @@ jobs:
           cat dist/SHA256SUMS
           sh scripts/release-meta.sh check-artifacts dist "$TAG"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: qnapi-release-${{ matrix.tag }}
           path: dist/*
@@ -184,9 +184,9 @@ jobs:
       TAG: ${{ matrix.tag }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: qnapi-release-${{ matrix.tag }}
           path: dist
