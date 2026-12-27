@@ -31,6 +31,11 @@ frmListSubtitles::frmListSubtitles(QWidget *parent, Qt::WindowFlags f)
   ui.twSubtitles->setItemDelegate(new SubtitleItemDelegate(ui.twSubtitles));
   ui.twSubtitles->setMouseTracking(true);
 
+  // the Windows 11 style leaves no space around longer button texts
+  for (QPushButton *button : {ui.pbDontDownload, ui.pbDownload}) {
+    button->setMinimumWidth(button->sizeHint().width() + 20);
+  }
+
   QRect position = frameGeometry();
   position.moveCenter(
       QGuiApplication::primaryScreen()->availableGeometry().center());
@@ -76,8 +81,8 @@ void frmListSubtitles::setSubtitlesList(QList<SubtitleInfo> list) {
     ++i;
   }
 
-  if (goodCount == 0) ui.lbGreenHint->hide();
-  if (badCount == 0) ui.lbRedHint->hide();
+  ui.lbGreenHint->setVisible(goodCount != 0);
+  ui.lbRedHint->setVisible(badCount != 0);
 }
 
 int frmListSubtitles::getSelectedIndex() {
