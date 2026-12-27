@@ -180,9 +180,27 @@ jobs:
           build/bin/qnapic --help | grep -E "QNapi ${ver} \\(Qt"
           build/bin/qnapic --version | grep -E "^QNapi ${ver}$"
 
-      - name: Deploy Qt and create the disk image
+      - name: Deploy Qt
+        run: cmake --build build --target macdeploy
+
+      - name: Check that the app is native on Apple silicon
         run: |
-          cmake --build build --target macdeploy
+          app=build/bin/QNapi.app
+          bad=0; n=0
+          while IFS= read -r f; do
+            archs=$(lipo -archs "$f" 2>/dev/null) || continue
+            n=$((n + 1))
+            echo "${f#"$app"/}: $archs"
+            case " $archs " in *" arm64 "*) ;; *) bad=1; echo "::error::no arm64 code in ${f#"$app"/}" ;; esac
+          done < <(find "$app" -type f)
+          [ "$n" -gt 0 ] && [ "$bad" -eq 0 ]
+          exe="$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
+          # perl stands in for timeout, which macOS does not have
+          ver=$(perl -e 'alarm 30; exec @ARGV' "$exe" --version)
+          echo "::notice title=macOS app::$n binaries, all with arm64. App: $(lipo -archs "$exe"), 7za: $(lipo -archs "$app/Contents/Resources/7za"), libmediainfo: $(lipo -archs "$app/Contents/MacOS/libmediainfo.0.dylib"). Runs on $(uname -m): $ver"
+
+      - name: Create the disk image
+        run: |
           npm install -g appdmg && cmake --build build --target appdmg || {
             echo "appdmg failed, creating a plain disk image instead"
             hdiutil create -volname QNapi -srcfolder build/bin/QNapi.app -ov -format UDZO build/QNapi.dmg
