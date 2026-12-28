@@ -122,6 +122,12 @@ jobs:
           path: artifacts
           merge-multiple: false
 
+      # uploaded without a .zip, so it is named after the file
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}-setup.exe
+          path: artifacts/installer
+
       - name: Assemble artifacts
         run: |
           set -eu

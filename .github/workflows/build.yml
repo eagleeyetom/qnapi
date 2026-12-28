@@ -335,6 +335,20 @@ jobs:
           makensis /DAPPVER=$version win32\QNapi-setup.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
+      - name: Check the installer
+        shell: pwsh
+        run: |
+          $setup = @(Get-Item win32\QNapi-*-setup.exe)
+          if ($setup.Count -ne 1) { throw "expected one installer, found $($setup.Count)" }
+          # /D must come last and must not be quoted
+          $dir = "$env:RUNNER_TEMP\QNapi"
+          $p = Start-Process $setup[0].FullName -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
+          $ver = (& "$dir\qnapic.exe" --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $ver -notlike "QNapi *") { throw "installed qnapic --version failed: $ver" }
+          if (-not (Test-Path "$dir\qnapi.exe")) { throw "qnapi.exe was not installed" }
+          Write-Host "::notice title=Windows installer::$($setup[0].Name) installs $ver"
+
       - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
@@ -345,6 +359,8 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-windows-x64-installer${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
+          # downloaded as the .exe itself, not in a .zip; the artifact gets the
+          # name of the file
+          archive: false
           path: win32/QNapi-*-setup.exe
           if-no-files-found: error

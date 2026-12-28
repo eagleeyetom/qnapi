@@ -22,7 +22,7 @@ Packages are also built by GitHub Actions for every pull request and every chang
 finishes, the packages are listed under *Artifacts* on its page (signing in to GitHub
 is required):
 
-* `qnapi-windows-x64-installer` - Windows installer
+* `QNapi-<version>-setup.exe` - Windows installer, downloaded directly as an `.exe`
 * `qnapi-windows-x64` - Windows version that runs without installing
 * `qnapi-linux-x86_64` - AppImage and Debian package (Ubuntu 24.04 or newer)
 * `qnapi-macos` - macOS disk image (Apple silicon, macOS 14.4 or newer)
