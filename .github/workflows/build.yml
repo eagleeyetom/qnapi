@@ -248,7 +248,18 @@ jobs:
           tools: tools_opensslv3_x64
           cache: true
 
-      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - name: Set up the MSVC environment
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio with the C++ tools not found" }
+          # pass on every variable that vcvars64.bat sets or changes
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            $name, $value = $_ -split '=', 2
+            if ($name -and [Environment]::GetEnvironmentVariable($name) -cne $value) { "$name=$value" }
+          } | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (-not (Select-String -Path $env:GITHUB_ENV -Pattern '^VCToolsInstallDir=' -Quiet)) { throw "vcvars64.bat failed" }
 
       - name: Fetch 7-Zip and MediaInfo
         shell: bash
