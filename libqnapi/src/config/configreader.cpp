@@ -18,6 +18,7 @@
 #include <QFileInfo>
 #include <QLocale>
 #include <QProcess>
+#include <QRegularExpression>
 #include "subtitlelanguage.h"
 
 ConfigReader::ConfigReader(
@@ -82,7 +83,8 @@ const GeneralConfig ConfigReader::readGeneralConfig(
           settings.value("qnapi/download_policy", DP_SHOW_LIST_IF_NEEDED)
               .toInt()),
       settings.value("qnapi/change_permissions", false).toBool(),
-      settings.value("qnapi/permissions", "644").toString());
+      settings.value("qnapi/permissions", "644").toString(),
+      settings.value("qnapi/language_tag", true).toBool());
 
   auto cfg1 = resolveP7zipPath(cfg);
   auto cfg2 = resolveTmpPath(cfg1);
@@ -104,8 +106,7 @@ const QList<QPair<QString, bool>> ConfigReader::readEnabledEngines(
   } else {
     QList<QPair<QString, bool>> enabledEngines;
     foreach (QString engineEnableStr, enabledEnginesStr) {
-      QStringList engineParts =
-          engineEnableStr.split(":", QString::SkipEmptyParts);
+      QStringList engineParts = engineEnableStr.split(":", Qt::SkipEmptyParts);
       if (engineParts.size() != 2) {
         return defaultEnabledEngines;
       }
@@ -128,7 +129,8 @@ const QMap<QString, EngineConfig> ConfigReader::readEnginesConfig(
 const EngineConfig ConfigReader::readEngineConfig(
     QString engineName, const QSettings& settings) const {
   return EngineConfig(settings.value(engineName + "/nick", "").toString(),
-                      settings.value(engineName + "/password", "").toString());
+                      settings.value(engineName + "/password", "").toString(),
+                      settings.value(engineName + "/apiKey", "").toString());
 }
 
 const PostProcessingConfig ConfigReader::readPostProcessingConfig(
@@ -171,8 +173,9 @@ const GeneralConfig ConfigReader::resolveP7zipPath(
     p7zipPath = QFileInfo(appExecutableDir + "/7za.exe").absoluteFilePath();
 #else
 
-    QString pathEnv =
-        QProcess::systemEnvironment().filter(QRegExp("^PATH=(.*)$")).value(0);
+    QString pathEnv = QProcess::systemEnvironment()
+                          .filter(QRegularExpression("^PATH="))
+                          .value(0);
     QStringList sysPaths = pathEnv.mid(5).split(":");
     sysPaths.removeAll("");
     sysPaths.append(".");

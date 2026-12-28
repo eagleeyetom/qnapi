@@ -14,6 +14,7 @@
 
 #include "frmscan.h"
 #include "libqnapi.h"
+#include "subtitlelanguage.h"
 
 frmScan::frmScan(QWidget *parent, Qt::WindowFlags f)
     : QDialog(parent, f), scanConfig(LibQNapi::loadConfig().scanConfig()) {
@@ -57,7 +58,8 @@ frmScan::frmScan(QWidget *parent, Qt::WindowFlags f)
   iconFilm = QIcon(":/ui/film.png");
 
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 }
 
@@ -242,6 +244,8 @@ void ScanFilesThread::run() {
   abort = false;
   fileList.clear();
   visited.clear();
+  languageTag = SubtitleLanguage(LibQNapi::loadConfig().generalConfig().language())
+                    .toFileNameTag();
 
   QDir::Filters filters = QDir::AllDirs | QDir::Files | QDir::NoDotAndDotDot |
                           QDir::Readable | QDir::Hidden;
@@ -276,9 +280,11 @@ bool ScanFilesThread::doScan(const QString &path, QDir::Filters filters) {
 
       bool subtitleFileFound = false;
       if (skipIfSubtitlesExists) {
+        QString basePath = (*p).absolutePath() + "/" + (*p).completeBaseName();
         foreach (QString subExt, staticConfig->subtitleExtensions()) {
-          if (QFile::exists((*p).absolutePath() + "/" +
-                            (*p).completeBaseName() + "." + subExt)) {
+          if (QFile::exists(basePath + "." + subExt) ||
+              (!languageTag.isEmpty() &&
+               QFile::exists(basePath + "." + languageTag + "." + subExt))) {
             subtitleFileFound = true;
             break;
           }

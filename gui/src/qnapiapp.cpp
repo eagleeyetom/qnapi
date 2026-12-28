@@ -15,13 +15,16 @@
 #include "qnapiapp.h"
 
 #include <iostream>
+#include "engines/opensubtitlesdownloadengine.h"
 #include "libqnapi.h"
 
 QNapiApp::QNapiApp(int &argc, char **argv, const QString &appName)
     : QSingleApplication(argc, argv, appName),
       creationDT(QDateTime::currentDateTime()),
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
   setAttribute(Qt::AA_UseHighDpiPixmaps, true);
+#endif
 
   openDialog = 0;
 
@@ -277,7 +280,13 @@ void QNapiApp::showCreateAccount(const QString &engineName) const {
 }
 
 void QNapiApp::showOSUploadDialog() const {
-  QDesktopServices::openUrl(QUrl("http://www.opensubtitles.org/upload"));
+  Maybe<QUrl> maybeUploadUrl =
+      enginesRegistry->engineMetadata(OpenSubtitlesDownloadEngine::metadata.name())
+          .uploadUrl();
+
+  if (maybeUploadUrl) {
+    QDesktopServices::openUrl(maybeUploadUrl.value());
+  }
 }
 
 void QNapiApp::showSettings() {

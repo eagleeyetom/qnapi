@@ -1,6 +1,7 @@
 /*****************************************************************************
 ** QNapi
 ** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+** Copyright (C) 2026 Mikołaj Stańczak <6730023+MikoWhy91@users.noreply.github.com>
 **
 ** This program is free software; you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -19,17 +20,6 @@
 #include <iostream>
 
 namespace CliSubtitlesDownloader {
-
-enum ExitCode {
-  EC_OK = 0,
-  EC_P7ZIP_UNAVAILABLE = 2,
-  EC_CANNOT_WRITE_TMP_DIR = 3,
-  EC_NO_WRITE_PERMISSIONS = 5,
-  EC_SUBTITLES_NOT_FOUND = 6,
-  EC_COULD_NOT_DOWNLOAD = 7,
-  EC_COULD_NOT_UNARCHIVE = 8,
-  EC_COULD_NOT_MATCH = 9
-};
 
 int configChecks(const Console& c, const QNapiConfig& config) {
   QString p7zipPath = config.generalConfig().p7zipPath();
@@ -129,6 +119,12 @@ Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
   }
 
   if (!showList) {
+    if (napi.bestIdx() < 0) {
+      c.printLineWarning(
+          tr("Found subtitles do not match the video file and need to be "
+             "chosen from the list (option -s)."));
+      return just(-1);
+    }
     return just(napi.bestIdx());
   } else {
     QList<SubtitleInfo> subtitlesList = napi.listSubtitles();
@@ -144,9 +140,20 @@ Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
   }
 }
 
+void printEngineErrors(const Console& c, QNapi& napi) {
+  foreach (QString engineError, napi.takeEngineErrors()) {
+    c.printLineError(engineError);
+  }
+  foreach (QString engineNotice, napi.takeEngineNotices()) {
+    c.printLineOrdinary(engineNotice);
+  }
+}
+
 int finishSubtitles(int selIdx, const Console& c, QNapi& napi) {
   c.printLineOrdinary(tr("Downloading subtitles..."));
-  if (!napi.download(selIdx)) {
+  bool downloaded = napi.download(selIdx);
+  printEngineErrors(c, napi);
+  if (!downloaded) {
     c.printLineError(tr("Unable to download subtitles!"));
     return EC_COULD_NOT_DOWNLOAD;
   }
@@ -191,13 +198,21 @@ int downloadForMovie(const Console& c, const QString& movieFilePath, int i,
   napi.clearSubtitlesList();
 
   bool found = findSubtitles(c, config, napi);
+  printEngineErrors(c, napi);
 
-  if (!found) {
+  // without acceptable results, results marked as possibly not matching
+  // are still offered (or skipped) by selectSubtitles()
+  if (!found && !napi.hasAnySubtitles()) {
     c.printLineWarning(tr("Subtitles not found!"));
     return EC_SUBTITLES_NOT_FOUND;
   }
 
   Maybe<int> selIdx = selectSubtitles(c, config, napi);
+
+  if (selIdx && selIdx.value() < 0) {
+    napi.cleanup();
+    return EC_SUBTITLES_NOT_FOUND;
+  }
 
   if (selIdx) {
     return finishSubtitles(selIdx.value(), c, napi);
@@ -218,10 +233,12 @@ int downloadSubtitlesFor(const Console& c, const QStringList& movieFilePaths,
   QNapi napi(config);
 
   int total = movieFilePaths.size();
+  int firstFailure = EC_OK;
   for (int i = 1; i <= total; ++i) {
     QString movieFilePath = movieFilePaths[i - 1];
 
     int result = downloadForMovie(c, movieFilePath, i, total, config, napi);
+    if (firstFailure == EC_OK) firstFailure = result;
     if (result == EC_P7ZIP_UNAVAILABLE || result == EC_CANNOT_WRITE_TMP_DIR) {
       if (i < total) {
         c.printLineOrdinary(
@@ -233,6 +250,6 @@ int downloadSubtitlesFor(const Console& c, const QStringList& movieFilePaths,
     }
   }
 
-  return EC_OK;
+  return firstFailure;
 }
 };  // namespace CliSubtitlesDownloader

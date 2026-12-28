@@ -27,6 +27,8 @@ class SubtitleLanguage {
   QString toTwoLetter();
   QString toTriLetter();
   QString toFullName();
+  // language tag used in subtitle file names, recognized by media players
+  QString toFileNameTag();
 
   QStringList listLanguages();
   QStringList listLanguageTwoLetterCodes();

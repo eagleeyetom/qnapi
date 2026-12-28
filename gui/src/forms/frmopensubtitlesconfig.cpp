@@ -1,6 +1,7 @@
 /*****************************************************************************
 ** QNapi
 ** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+** Copyright (C) 2026 Mikołaj Stańczak <6730023+MikoWhy91@users.noreply.github.com>
 **
 ** This program is free software; you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -13,7 +14,8 @@
 *****************************************************************************/
 
 #include <QDesktopServices>
-#include <QDesktopWidget>
+#include <QGuiApplication>
+#include <QScreen>
 
 #include "engines/opensubtitlesdownloadengine.h"
 #include "frmopensubtitlesconfig.h"
@@ -24,6 +26,7 @@ frmOpenSubtitlesConfig::frmOpenSubtitlesConfig(const EngineConfig &config,
     : QDialog(parent, f), config(config) {
   ui.setupUi(this);
 
+  ui.leApiKey->setText(config.apiKey());
   ui.leNick->setText(config.nick());
   ui.lePass->setText(config.password());
 
@@ -32,17 +35,25 @@ frmOpenSubtitlesConfig::frmOpenSubtitlesConfig(const EngineConfig &config,
   setWindowIcon(openSubtitlesIcon);
 
   connect(ui.pbRegister, SIGNAL(clicked()), this, SLOT(pbRegisterClicked()));
+  connect(ui.pbGetApiKey, SIGNAL(clicked()), this, SLOT(pbGetApiKeyClicked()));
 
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 }
 
 EngineConfig frmOpenSubtitlesConfig::getConfig() const { return config; }
 
 void frmOpenSubtitlesConfig::accept() {
-  config = config.setNick(ui.leNick->text()).setPassword(ui.lePass->text());
+  config = config.setNick(ui.leNick->text())
+               .setPassword(ui.lePass->text())
+               .setApiKey(ui.leApiKey->text().trimmed());
   QDialog::accept();
+}
+
+void frmOpenSubtitlesConfig::pbGetApiKeyClicked() {
+  QDesktopServices::openUrl(OpenSubtitlesDownloadEngine::apiKeyUrl);
 }
 
 void frmOpenSubtitlesConfig::pbRegisterClicked() {

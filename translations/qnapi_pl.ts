@@ -75,109 +75,114 @@
 <context>
     <name>CliSubtitlesDownloader</name>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="37"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="38"/>
         <source>Invalid path to p7zip executable: %1</source>
         <translation>Sciezka do programu p7zip jest nieprawidlowa: %1</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="44"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="45"/>
         <source>Can&apos;t write to temporary directory: %1</source>
         <translation>Nie mozna pisac do katalogu tymczasowego: %1</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="53"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="54"/>
         <source>Calculating checksums...</source>
         <translation>Obliczanie sum kontrolnych...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="63"/>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="73"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="64"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="74"/>
         <source>Searching for subtitles [%1] (%2)...</source>
         <translation>Szukanie napisów [%1] (%2)...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="66"/>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="82"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="67"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="83"/>
         <source>Searching for subtitles in alternative language [%1] (%2)...</source>
         <translation>Szukanie napisów w języku zapasowym [%1] (%2)...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="95"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="96"/>
         <source>0)	Do not download subtitles for this video</source>
         <translation>0)	Nie pobieraj napisow dla tego filmu</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="96"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="97"/>
         <source>Found subtitles:</source>
         <translation>Znaleziono napisy:</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="104"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="105"/>
         <source> (good)</source>
         <translation> (dobre)</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="106"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="107"/>
         <source> (bad)</source>
         <translation> (zle)</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="137"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="135"/>
+        <source>Found subtitles do not match the video file and need to be chosen from the list (option -s).</source>
+        <translation>Znalezione napisy nie pasuja do pliku wideo i trzeba je wybrac z listy (opcja -s).</translation>
+    </message>
+    <message>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="144"/>
         <source>Select subtitles to download: </source>
         <translation>Wybierz napisy do pobrania: </translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="148"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="164"/>
         <source>Downloading subtitles...</source>
         <translation>Pobieranie napisow...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="150"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="168"/>
         <source>Unable to download subtitles!</source>
         <translation>Nie udalo sie pobrac napisow!</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="154"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="172"/>
         <source>Unpacking subtitles...</source>
         <translation>Rozpakowywanie napisow...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="156"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="174"/>
         <source>Failed to unpack subtitles!</source>
         <translation>Nie udalo sie rozpakowac napisow!</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="161"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="179"/>
         <source>Post-processing subtitles file...</source>
         <translation>Przetwarzanie napisow...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="165"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="183"/>
         <source>Adjusting subtitles...</source>
         <translation>Dopasowywanie napisów...</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="167"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="185"/>
         <source>Could not adjust subtitles!</source>
         <translation>Nie udało się dopasować napisów!</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="178"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="196"/>
         <source>Downloading subtitles for &apos;%1&apos; [%2/%3]</source>
         <translation>Pobieranie napisow dla &apos;%1&apos; [%2/%3]</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="186"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="204"/>
         <source>No permission to write to the directory &apos;%1&apos;!</source>
         <translation>Brak uprawnień zapisu do katalogu &apos;%1&apos;!</translation>
     </message>
     <message>
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="196"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="217"/>
         <source>Subtitles not found!</source>
         <translation>Nie znaleziono napisow!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="228"/>
+        <location filename="../cli/src/clisubtitlesdownloader.cpp" line="256"/>
         <source>Processing of remaining %n file(s) was ignored due to critical error.</source>
         <translation>
             <numerusform>Pobieranie pozostalego 1 pliku przerwane z powodu bledu.</numerusform>
@@ -256,54 +261,54 @@
 <context>
     <name>GetThread</name>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="268"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="288"/>
         <source>Checking permissions of the video directory...</source>
         <translation>Sprawdzanie uprawnień do katalogu z filmem...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="271"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="291"/>
         <source>No permission to write to the directory &apos;%1&apos;!</source>
         <translation>Brak uprawnień zapisu do katalogu &apos;%1&apos;!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="279"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="299"/>
         <source>Calculating checksum of the file...</source>
         <translation>Obliczanie sumy kontrolnej pliku...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="292"/>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="308"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="312"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="328"/>
         <source>Searching for subtitles [%1] (%2)...</source>
         <translation>Szukanie napisów [%1] (%2)...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="298"/>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="322"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="318"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="342"/>
         <source>Searching for subtitles in alternative language [%1] (%2)...</source>
         <translation>Szukanie napisów w języku zapasowym [%1] (%2)...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="360"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="384"/>
         <source>Downloading subtitles file...</source>
         <translation>Pobieranie napisów dla pliku...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="373"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="400"/>
         <source>Unpacking subtitles file...</source>
         <translation>Rozpakowywanie napisów...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="383"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="410"/>
         <source>Post-processing subtitles...</source>
         <translation>Przetwarzanie napisów...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="388"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="415"/>
         <source>Adjusting subtitles...</source>
         <translation>Dopasowywanie napisów...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="396"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="423"/>
         <source>Could not adjust subtitles!</source>
         <translation>Nie udało się dopasować napisów!</translation>
     </message>
@@ -393,77 +398,69 @@
     </message>
 </context>
 <context>
-    <name>MaiaObject</name>
-    <message>
-        <location filename="../deps/libmaia/maiaObject.cpp" line="288"/>
-        <source>parse error: invalid xml-rpc. not conforming to spec.</source>
-        <translation>błąd parsowania: niepoprawny xml-rpc. niezgodny ze specyfikacją.</translation>
-    </message>
-</context>
-<context>
     <name>QNapiApp</name>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="92"/>
-        <location filename="../gui/src/qnapiapp.cpp" line="103"/>
-        <location filename="../gui/src/qnapiapp.cpp" line="111"/>
-        <location filename="../gui/src/qnapiapp.cpp" line="122"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="93"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="104"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="112"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="123"/>
         <source>Download subtitles</source>
         <translation>Pobierz napisy</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="96"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="97"/>
         <source>Scan directories</source>
         <translation>Skanuj katalogi</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="100"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="101"/>
         <source>Convert subtitles</source>
         <translation>Konwertuj napisy</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="107"/>
-        <location filename="../gui/src/qnapiapp.cpp" line="118"/>
-        <location filename="../gui/src/qnapiapp.cpp" line="126"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="108"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="119"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="127"/>
         <source>Create an account</source>
         <translation>Załóż konto</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="115"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="116"/>
         <source>Upload subtitles</source>
         <translation>Wyślij napisy</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="130"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="131"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="133"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="134"/>
         <source>About</source>
         <translation>O programie</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="136"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="137"/>
         <source>Quit</source>
         <translation>Zakończ</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="140"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="141"/>
         <source>NapiProjekt</source>
         <translation>NapiProjekt</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="145"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="146"/>
         <source>OpenSubtitles</source>
         <translation>OpenSubtitles</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="151"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="152"/>
         <source>Napisy24</source>
         <translation>Napisy24</translation>
     </message>
     <message>
-        <location filename="../gui/src/qnapiapp.cpp" line="195"/>
+        <location filename="../gui/src/qnapiapp.cpp" line="196"/>
         <source>Select one or more video files to download subtitles for</source>
         <translation>Wybierz jeden lub więcej plików z filmami</translation>
     </message>
@@ -494,11 +491,6 @@
         <translation>Silnik pobierania napisów z serwisu &lt;b&gt;www.napisy24.pl&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="27"/>
-        <source>&lt;b&gt;www.opensubtitles.org&lt;/b&gt; subtitles download engine</source>
-        <translation>Silnik pobierania napisów z serwisu &lt;b&gt;www.opensubtitles.org&lt;/b&gt;</translation>
-    </message>
-    <message>
         <location filename="../gui/src/main.cpp" line="86"/>
         <source>First Run</source>
         <translation>Pierwsze uruchomienie</translation>
@@ -519,7 +511,7 @@
         <translation>QNapi: zakończono.</translation>
     </message>
     <message>
-        <location filename="../libqnapi/src/qnapi.cpp" line="89"/>
+        <location filename="../libqnapi/src/qnapi.cpp" line="93"/>
         <source>No subtitles found!</source>
         <translation>Nie znaleziono napisów!</translation>
     </message>
@@ -713,6 +705,95 @@
         <source>Italian</source>
         <translation>Włoski</translation>
     </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="47"/>
+        <source>&lt;b&gt;www.opensubtitles.com&lt;/b&gt; subtitles download engine</source>
+        <translation>Silnik pobierania napisów z serwisu &lt;b&gt;www.opensubtitles.com&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="111"/>
+        <source>OpenSubtitles requires an API key. Register an application at opensubtitles.com (Profile &gt; API consumers) and enter the key in the OpenSubtitles engine settings.</source>
+        <translation>OpenSubtitles wymaga klucza API. Zarejestruj aplikację w serwisie opensubtitles.com (Profil &gt; API consumers) i wpisz klucz w ustawieniach silnika OpenSubtitles.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="121"/>
+        <source>OpenSubtitles needs HTTPS, but the OpenSSL libraries were not found (Qt was built for OpenSSL %1). Install them next to the QNapi executable.</source>
+        <translation>OpenSubtitles wymaga połączenia HTTPS, ale nie znaleziono bibliotek OpenSSL (Qt zbudowano dla OpenSSL %1). Umieść je obok pliku wykonywalnego QNapi.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="215"/>
+        <source>OpenSubtitles did not return a download link.</source>
+        <translation>OpenSubtitles nie zwrócił linku do pobrania.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="229"/>
+        <source>OpenSubtitles: subtitle file download failed (HTTP %1).</source>
+        <translation>OpenSubtitles: pobieranie pliku napisów nie powiodło się (HTTP %1).</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="237"/>
+        <source>OpenSubtitles: %n download(s) left in the daily quota. %1</source>
+        <translation>
+            <numerusform>OpenSubtitles: w dziennym limicie pozostało %n pobranie. %1</numerusform>
+            <numerusform>OpenSubtitles: w dziennym limicie pozostały %n pobrania. %1</numerusform>
+            <numerusform>OpenSubtitles: w dziennym limicie pozostało %n pobrań. %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="302"/>
+        <source>OpenSubtitles login failed: check your username and password. Continuing without logging in.</source>
+        <translation>Logowanie do OpenSubtitles nie powiodło się: sprawdź nazwę użytkownika i hasło. Kontynuuję bez logowania.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="406"/>
+        <source>OpenSubtitles did not respond in time. Check your internet connection and try again.</source>
+        <translation>OpenSubtitles nie odpowiedział na czas. Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="411"/>
+        <source>OpenSubtitles: network error: %1</source>
+        <translation>OpenSubtitles: błąd sieci: %1</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="423"/>
+        <source>no details</source>
+        <translation>brak szczegółów</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="430"/>
+        <source>OpenSubtitles download quota exhausted: %1</source>
+        <translation>Wyczerpano dzienny limit pobrań z OpenSubtitles: %1</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="432"/>
+        <source>Log in with an opensubtitles.com account in the engine settings to raise the limit.</source>
+        <translation>Zaloguj się kontem opensubtitles.com w ustawieniach silnika, aby zwiększyć limit.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="440"/>
+        <source>OpenSubtitles rejected the API key. Check the key in the OpenSubtitles engine settings.</source>
+        <translation>OpenSubtitles odrzucił klucz API. Sprawdź klucz w ustawieniach silnika OpenSubtitles.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="445"/>
+        <source>OpenSubtitles refused the request: %1</source>
+        <translation>OpenSubtitles odrzucił żądanie: %1</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="448"/>
+        <source>OpenSubtitles rejected the login: check your username and password in the OpenSubtitles engine settings.</source>
+        <translation>OpenSubtitles odrzucił logowanie: sprawdź nazwę użytkownika i hasło w ustawieniach silnika OpenSubtitles.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="453"/>
+        <source>OpenSubtitles rate limit exceeded, try again shortly.</source>
+        <translation>Przekroczono limit zapytań do OpenSubtitles, spróbuj ponownie za chwilę.</translation>
+    </message>
+    <message>
+        <location filename="../libqnapi/src/engines/opensubtitlesdownloadengine.cpp" line="455"/>
+        <source>OpenSubtitles returned HTTP %1: %2</source>
+        <translation>OpenSubtitles zwrócił błąd HTTP %1: %2</translation>
+    </message>
 </context>
 <context>
     <name>QuietBatchArgParser</name>
@@ -736,6 +817,14 @@
         <location filename="../libqnapi/src/parser/showhelpargparser.cpp" line="31"/>
         <source>Show help text</source>
         <translation>Pokaż tekst pomocy</translation>
+    </message>
+</context>
+<context>
+    <name>ShowVersionArgParser</name>
+    <message>
+        <location filename="../libqnapi/src/parser/showversionargparser.cpp" line="32"/>
+        <source>Show version and exit</source>
+        <translation>Pokaż wersję i zakończ</translation>
     </message>
 </context>
 <context>
@@ -771,8 +860,8 @@
     </message>
     <message>
         <location filename="../gui/ui/frmabout.ui" line="64"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QNapi is a program for automatic downloading and matching subtitles for movies. &lt;/p&gt;&lt;p&gt;The program is distributed under the GNU General Public License version second or later.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;http://qnapi.github.io&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://qnapi.github.io&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;I thank all those who in any way supported the development of the project.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QNapi jest programem do automatycznego pobierania i dopasowywania napisów do filmów. &lt;/p&gt;&lt;p&gt;Program rozprowadzany jest na licencji GNU General Public License w wersji drugiej lub późniejszej.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;http://qnapi.github.io&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://qnapi.github.io&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Dziękuję wszystkim osobom, które w jakikolwiek sposób wsparły rozwój projektu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QNapi is a program for automatic downloading and matching subtitles for movies. &lt;/p&gt;&lt;p&gt;This is a maintained fork of QNapi, originally created by Piotr Krzemiński.&lt;/p&gt;&lt;p&gt;The program is distributed under the GNU General Public License version second or later.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/MikoWhy91/qnapi&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;https://github.com/MikoWhy91/qnapi&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Thanks to the original author and to everyone who has supported the development of the project in any way.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QNapi jest programem do automatycznego pobierania i dopasowywania napisów do filmów. &lt;/p&gt;&lt;p&gt;Jest to utrzymywany fork programu QNapi, którego pierwotnym autorem jest Piotr Krzemiński.&lt;/p&gt;&lt;p&gt;Program rozprowadzany jest na licencji GNU General Public License w wersji drugiej lub późniejszej.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/MikoWhy91/qnapi&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;https://github.com/MikoWhy91/qnapi&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Dziękujemy pierwotnemu autorowi oraz wszystkim osobom, które w jakikolwiek sposób wsparły rozwój projektu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/frmabout.ui" line="95"/>
@@ -786,8 +875,8 @@
     </message>
     <message>
         <location filename="../gui/ui/frmabout.ui" line="147"/>
-        <source>The program uses www.opensubtitles.org subtitle database</source>
-        <translation>Program korzysta z bazy napisów www.opensubtitles.org</translation>
+        <source>The program uses www.opensubtitles.com subtitle database</source>
+        <translation>Program korzysta z bazy napisów www.opensubtitles.com</translation>
     </message>
     <message>
         <location filename="../gui/ui/frmabout.ui" line="173"/>
@@ -952,43 +1041,43 @@
         <translation>Konwertuj</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="79"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="80"/>
         <source>Choose a subtitles file</source>
         <translation>Wybierz plik z napisami</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="96"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="97"/>
         <source>incorrect</source>
         <translation>niepoprawny</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="141"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="142"/>
         <source>Default (%1)</source>
         <translation>Domyślne (%1)</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="170"/>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="192"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="171"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="193"/>
         <source>Select a video file</source>
         <translation>Wybierz plik z filmem</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="244"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="245"/>
         <source>Subtitles converted</source>
         <translation>Przekonwertowano napisy</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="245"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="246"/>
         <source>Changed subtitles format from &apos;%1&apos; to &apos;%2&apos;</source>
         <translation>Poprawnie zmieniono format napisów z &apos;%1&apos; na &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="249"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="250"/>
         <source>An error occured while converting subtitles!</source>
         <translation>Wystąpił problem podczas zamiany formatu napisów!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmconvert.cpp" line="248"/>
+        <location filename="../gui/src/forms/frmconvert.cpp" line="249"/>
         <source>Could not change subtitle format!</source>
         <translation>Problem podczas konwertowania napisów!</translation>
     </message>
@@ -1116,26 +1205,52 @@
     </message>
     <message>
         <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="32"/>
+        <source>API key:</source>
+        <translation>Klucz API:</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="42"/>
+        <source>required</source>
+        <translation>wymagany</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="49"/>
         <source>Login:</source>
         <translation>Nazwa użytkownika:</translation>
     </message>
     <message>
-        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="46"/>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="59"/>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="79"/>
+        <source>optional</source>
+        <translation>opcjonalnie</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="66"/>
         <source>Password:</source>
         <translation>Hasło:</translation>
     </message>
     <message>
-        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="76"/>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="86"/>
+        <source>Get a free API key in your opensubtitles.com profile (API consumers). Login and password are optional and raise the daily download limit.</source>
+        <translation>Darmowy klucz API uzyskasz w swoim profilu na opensubtitles.com (API consumers). Login i hasło są opcjonalne i zwiększają dzienny limit pobrań.</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="109"/>
         <source>Create an account</source>
         <translation>Załóż konto</translation>
     </message>
     <message>
-        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="96"/>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="116"/>
+        <source>Get an API key</source>
+        <translation>Uzyskaj klucz API</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="136"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="103"/>
+        <location filename="../gui/ui/opensubtitles/frmopensubtitlesconfig.ui" line="143"/>
         <source>Save</source>
         <translation>Zapisz</translation>
     </message>
@@ -1156,6 +1271,16 @@
         <location filename="../gui/ui/frmoptions.ui" line="215"/>
         <source>Do not create a copy of existing subtitles. Overwrite them without confirmation.</source>
         <translation>Nie twórz kopii istniejących napisów. Nadpisuj je bez pytania.</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>Helps media players recognize the language of the subtitles</source>
+        <translation>Pomaga odtwarzaczom rozpoznać język napisów</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>Add language code to subtitles file name (e.g. movie.en.srt)</source>
+        <translation>Dodawaj kod języka do nazwy pliku z napisami (np. film.pl.srt)</translation>
     </message>
     <message>
         <location filename="../gui/ui/frmoptions.ui" line="187"/>
@@ -1452,62 +1577,72 @@
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="86"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="87"/>
         <source>Can not find p7zip!</source>
         <translation>Brak programu p7zip!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="87"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="88"/>
         <source>The path to the program p7zip is incorrect!</source>
         <translation>Ścieżka do programu p7zip jest nieprawidłowa!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="93"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="94"/>
         <source>Invalid temporary directory!</source>
         <translation>Nieprawidłowy katalog tymczasowy!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="94"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="95"/>
         <source>Unable to write to the temporary directory! Check your settings.</source>
         <translation>Nie można pisać do katalogu tymczasowego! Sprawdź swoje ustawienia.</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="100"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="101"/>
         <source>No files!</source>
         <translation>Brak plików!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="101"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="102"/>
         <source>Can&apos;t download subtitles as no movie files specified!</source>
         <translation>Nie wskazano filmów do pobrania napisów!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="133"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="134"/>
         <source>QNapi - downloading subtitles (%1/%2)</source>
         <translation>QNapi - pobieranie napisów (%1/%2)</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="136"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="137"/>
         <source>QNapi - downloading subtitles...</source>
         <translation>QNapi - pobieranie napisów...</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="170"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="171"/>
         <source>Critical error!</source>
         <translation>Błąd krytyczny!</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="187"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="175"/>
+        <source>Subtitle engine problems</source>
+        <translation>Problemy z silnikami napisów</translation>
+    </message>
+    <message>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="179"/>
+        <source>Subtitle engine information</source>
+        <translation>Informacje od silników napisów</translation>
+    </message>
+    <message>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="196"/>
         <source>QNapi</source>
         <translation>QNapi</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="188"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="197"/>
         <source>Do you want to cancel subtitles downloading?</source>
         <translation>Czy chcesz przerwać pobieranie napisów?</translation>
     </message>
     <message>
-        <location filename="../gui/src/forms/frmprogress.cpp" line="193"/>
+        <location filename="../gui/src/forms/frmprogress.cpp" line="202"/>
         <source>Finishing the tasks...</source>
         <translation>Kończenie zadań...</translation>
     </message>

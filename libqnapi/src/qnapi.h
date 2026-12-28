@@ -1,6 +1,7 @@
 /*****************************************************************************
 ** QNapi
 ** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+** Copyright (C) 2026 Mikołaj Stańczak <6730023+MikoWhy91@users.noreply.github.com>
 **
 ** This program is free software; you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -30,6 +31,9 @@ class QNapi {
  public:
   QNapi(const QNapiConfig& config,
         const Maybe<QString>& specificEngine = nothing());
+  // uses the given engines instead of creating them from the config
+  QNapi(const QNapiConfig& config,
+        const QList<QSharedPointer<SubtitleDownloadEngine>>& engines);
   ~QNapi();
 
   bool checkP7ZipPath();
@@ -42,8 +46,9 @@ class QNapi {
 
   void clearSubtitlesList();
   void checksum();
+  // true only if an engine found subtitles that may be downloaded without
+  // asking (not SUBTITLE_BAD); see hasAnySubtitles() for the rest
   bool lookForSubtitles(QString lang, QString engine = "");
-  bool lookForSubtitles(QStringList languages, QString engine = "");
   QList<SubtitleInfo> listSubtitles();
 
   bool needToShowList();
@@ -56,17 +61,31 @@ class QNapi {
 
   void cleanup();
   QString error();
+  // returns engine-reported errors collected since the last call, deduplicated
+  QStringList takeEngineErrors();
+  // informational engine messages after a successful download
+  QStringList takeEngineNotices();
+  // true if any engine has results, including ones marked SUBTITLE_BAD
+  bool hasAnySubtitles() const;
 
   QStringList listLoadedEngines() const;
 
  private:
   QSharedPointer<SubtitleDownloadEngine> engineByName(QString name) const;
+  bool hasAcceptableSubtitles(
+      const QSharedPointer<SubtitleDownloadEngine>& e) const;
+  void collectEngineError(const QSharedPointer<SubtitleDownloadEngine>& e,
+                          QStringList& target);
 
   QString movie;
   QString errorMsg;
+  QStringList engineErrors;
+  QStringList engineNotices;
   QList<QSharedPointer<SubtitleDownloadEngine>> enginesList;
   QList<SubtitleInfo> subtitlesList;
   QSharedPointer<SubtitleDownloadEngine> currentEngine;
+  // jezyk ostatnio pobranych napisow
+  QString currentLang;
 
   // najlepszy indeks napisow
   int theBestIdx;

@@ -1,6 +1,7 @@
 /*****************************************************************************
 ** QNapi
 ** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+** Copyright (C) 2026 Mikołaj Stańczak <6730023+MikoWhy91@users.noreply.github.com>
 **
 ** This program is free software; you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -18,7 +19,16 @@
 #include "config/engineconfig.h"
 #include "engines/subtitledownloadengine.h"
 #include "utils/p7zipdecoder.h"
-#include "utils/syncxmlrpc.h"
+
+#include <QByteArray>
+#include <QEventLoop>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QSet>
+#include <QUrlQuery>
+
+#include <atomic>
 
 class OpenSubtitlesDownloadEngine : public SubtitleDownloadEngine {
  public:
@@ -30,6 +40,7 @@ class OpenSubtitlesDownloadEngine : public SubtitleDownloadEngine {
 
   static SubtitleDownloadEngineMetadata metadata;
   static const char* const pixmapData[];
+  static const QUrl apiKeyUrl;
 
   SubtitleDownloadEngineMetadata meta() const;
   const char* const* enginePixmapData() const;
@@ -40,23 +51,51 @@ class OpenSubtitlesDownloadEngine : public SubtitleDownloadEngine {
   bool download(QUuid id);
   bool unpack(QUuid id);
   void cleanup();
+  QString lastError() const;
+
+  static QString toApiLanguage(const QString& lang);
+  static QString fromApiLanguage(const QString& apiLang);
+
+  // defaults to the opensubtitles.com API; changed by tests to a local server
+  void setApiBaseUrl(const QString& url);
+  void setRequestTimeout(int timeoutMs);
 
  private:
+  struct Response {
+    int status;
+    bool timedOut;
+    QString reason;
+    QJsonObject json;
+    QByteArray body;
+    QString networkError;
+  };
+
+  static std::atomic<bool> missingApiKeyReported;
+  static std::atomic<bool> missingSslReported;
+
   EngineConfig engineConfig;
-  QSharedPointer<const P7ZipDecoder> p7zipDecoder;
-  QString qnapiDisplayableVersion;
-  QString language;
-  SyncXmlRpc rpc;
+  QString userAgent;
+  QString apiBaseUrl;
+  int requestTimeoutMs;
+  QString token;
+  bool loginFailed;
+  QString error;
 
   quint64 fileSize;
-  QString subFileName, token;
+  QString subFileName;
 
-  // sprawdza czy dana instancja klasy jest zalogowana na sewerze
-  bool isLogged() { return !token.isEmpty(); }
-  // loguje na serwer OpenSubtitles
+  QNetworkAccessManager manager;
+  QEventLoop loop;
+
+  bool isLogged() const { return !token.isEmpty(); }
   bool login();
-  // wylogowuje z serwera
   void logout();
+
+  QNetworkRequest apiRequest(const QString& path,
+                             const QUrlQuery& query = QUrlQuery()) const;
+  Response send(const QNetworkRequest& req, const QByteArray& verb,
+                const QByteArray& data = QByteArray(), int timeoutMs = 0);
+  QString errorFor(const Response& r) const;
 };
 
 #endif

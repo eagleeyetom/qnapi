@@ -53,6 +53,12 @@ QString SubtitleLanguage::toFullName() {
   return "";
 }
 
+QString SubtitleLanguage::toFileNameTag() {
+  QString code = toTwoLetter();
+  // "pb" is an OpenSubtitles-specific code, unknown to media players
+  return code == "pb" ? "pt-BR" : code;
+}
+
 QStringList SubtitleLanguage::listLanguages() { return names; }
 
 QStringList SubtitleLanguage::listLanguageTwoLetterCodes() { return codes2l; }

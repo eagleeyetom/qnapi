@@ -1,6 +1,7 @@
 /*****************************************************************************
 ** QNapi
 ** Copyright (C) 2008-2017 Piotr Krzemiński <pio.krzeminski@gmail.com>
+** Copyright (C) 2026 Mikołaj Stańczak <6730023+MikoWhy91@users.noreply.github.com>
 **
 ** This program is free software; you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -19,7 +20,7 @@
 
 #include "config/configreader.h"
 
-#include <QtAlgorithms>
+#include <algorithm>
 
 QNapi::QNapi(const QNapiConfig& config, const Maybe<QString>& specificEngine)
     : enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()),
@@ -31,6 +32,12 @@ QNapi::QNapi(const QNapiConfig& config, const Maybe<QString>& specificEngine)
     enginesList << enginesRegistry->createEnabledEngines(config);
   }
 }
+
+QNapi::QNapi(const QNapiConfig& config,
+             const QList<QSharedPointer<SubtitleDownloadEngine>>& engines)
+    : enginesList(engines),
+      enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()),
+      config(config) {}
 
 QNapi::~QNapi() { cleanup(); }
 
@@ -75,13 +82,16 @@ bool QNapi::lookForSubtitles(QString lang, QString engine) {
   if (engine.isEmpty()) {
     foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
       e->setMoviePath(movie);
-      result = e->lookForSubtitles(lang) || result;
+      result = (e->lookForSubtitles(lang) && hasAcceptableSubtitles(e)) ||
+               result;
+      collectEngineError(e, engineErrors);
     }
   } else {
     QSharedPointer<SubtitleDownloadEngine> e = engineByName(engine);
     if (e) {
       e->setMoviePath(movie);
-      result = e->lookForSubtitles(lang);
+      result = e->lookForSubtitles(lang) && hasAcceptableSubtitles(e);
+      collectEngineError(e, engineErrors);
     }
   }
 
@@ -109,34 +119,41 @@ QList<SubtitleInfo> QNapi::listSubtitles() {
     return 2;
   };
 
-  qStableSort(subtitlesList.begin(), subtitlesList.end(),
-              [&](const SubtitleInfo& si1, const SubtitleInfo& si2) {
-                return langRank(si1.lang) < langRank(si2.lang);
-              });
+  std::stable_sort(subtitlesList.begin(), subtitlesList.end(),
+                   [&](const SubtitleInfo& si1, const SubtitleInfo& si2) {
+                     return langRank(si1.lang) < langRank(si2.lang);
+                   });
 
   return subtitlesList;
 }
 
 bool QNapi::needToShowList() {
-  theBestIdx = 0;
+  QList<SubtitleInfo> subtitles = listSubtitles();
 
-  int i = 0;
+  // SUBTITLE_BAD results are never picked automatically, only from the list
+  theBestIdx = -1;
+  int firstAcceptableIdx = -1;
+  int acceptableCount = 0;
   bool foundBestIdx = false;
-  foreach (SubtitleInfo s, listSubtitles()) {
-    if (s.resolution == SUBTITLE_GOOD) {
+  for (int i = 0; i < subtitles.size(); ++i) {
+    if (subtitles[i].resolution == SUBTITLE_BAD) continue;
+    ++acceptableCount;
+    if (firstAcceptableIdx == -1) firstAcceptableIdx = i;
+    if (!foundBestIdx && subtitles[i].resolution == SUBTITLE_GOOD) {
       theBestIdx = i;
       foundBestIdx = true;
-      break;
     }
-    ++i;
   }
+  if (!foundBestIdx) theBestIdx = firstAcceptableIdx;
 
   if (config.generalConfig().downloadPolicy() == DP_ALWAYS_SHOW_LIST)
     return true;
   if (config.generalConfig().downloadPolicy() == DP_NEVER_SHOW_LIST)
     return false;
 
-  if (listSubtitles().size() <= 1) return false;
+  if (theBestIdx == -1) return !subtitles.isEmpty();
+
+  if (acceptableCount <= 1) return false;
 
   return !foundBestIdx;
 }
@@ -144,13 +161,18 @@ bool QNapi::needToShowList() {
 int QNapi::bestIdx() { return theBestIdx; }
 
 bool QNapi::download(int i) {
+  if (i < 0 || i >= subtitlesList.size()) return false;
   SubtitleInfo s = subtitlesList[i];
   currentEngine = engineByName(s.engine);
+  currentLang = s.lang;
   if (!currentEngine) return false;
-  return currentEngine->download(s.id);
+  bool result = currentEngine->download(s.id);
+  collectEngineError(currentEngine, result ? engineNotices : engineErrors);
+  return result;
 }
 
 bool QNapi::unpack(int i) {
+  if (i < 0 || i >= subtitlesList.size()) return false;
   return currentEngine ? currentEngine->unpack(subtitlesList[i].id) : false;
 }
 
@@ -159,7 +181,7 @@ bool QNapi::matchSubtitles() {
     QSharedPointer<const SubtitleMatcher> matcher =
         LibQNapi::subtitleMatcher(config);
     return matcher->matchSubtitles(currentEngine->subtitlesTmp,
-                                   currentEngine->movie);
+                                   currentEngine->movie, currentLang);
   }
 
   return false;
@@ -181,6 +203,40 @@ void QNapi::cleanup() {
 }
 
 QString QNapi::error() { return errorMsg; }
+
+QStringList QNapi::takeEngineErrors() {
+  QStringList errors = engineErrors;
+  engineErrors.clear();
+  return errors;
+}
+
+QStringList QNapi::takeEngineNotices() {
+  QStringList notices = engineNotices;
+  engineNotices.clear();
+  return notices;
+}
+
+bool QNapi::hasAnySubtitles() const {
+  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+    if (!e->subtitlesList.isEmpty()) return true;
+  }
+  return false;
+}
+
+bool QNapi::hasAcceptableSubtitles(
+    const QSharedPointer<SubtitleDownloadEngine>& e) const {
+  foreach (const SubtitleInfo& s, e->subtitlesList) {
+    if (s.resolution != SUBTITLE_BAD) return true;
+  }
+  return false;
+}
+
+void QNapi::collectEngineError(const QSharedPointer<SubtitleDownloadEngine>& e,
+                               QStringList& target) {
+  QString engineError = e->lastError();
+  if (engineError.isEmpty()) return;
+  if (!target.contains(engineError)) target << engineError;
+}
 
 QStringList QNapi::listLoadedEngines() const {
   QStringList list;

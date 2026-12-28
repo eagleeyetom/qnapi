@@ -25,7 +25,7 @@ class frmOpenSubtitlesConfig : public QDialog {
 
  public:
   frmOpenSubtitlesConfig(const EngineConfig &config, QWidget *parent = 0,
-                         Qt::WindowFlags f = 0);
+                         Qt::WindowFlags f = {});
   ~frmOpenSubtitlesConfig() {}
 
   EngineConfig getConfig() const;
@@ -34,6 +34,7 @@ class frmOpenSubtitlesConfig : public QDialog {
 
   void accept();
   void pbRegisterClicked();
+  void pbGetApiKeyClicked();
 
  private:
   Ui::frmOpenSubtitlesConfig ui;

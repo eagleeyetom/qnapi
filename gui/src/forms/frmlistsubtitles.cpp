@@ -16,8 +16,10 @@
 
 #include "frmlistsubtitles.h"
 #include "subdatawidget.h"
+#include "subtitleitemdelegate.h"
 
-#include <QDesktopWidget>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QMessageBox>
 #include <QtWidgets/QHeaderView>
 
@@ -26,8 +28,17 @@ frmListSubtitles::frmListSubtitles(QWidget *parent, Qt::WindowFlags f)
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
   ui.setupUi(this);
 
+  ui.twSubtitles->setItemDelegate(new SubtitleItemDelegate(ui.twSubtitles));
+  ui.twSubtitles->setMouseTracking(true);
+
+  // the Windows 11 style leaves no space around longer button texts
+  for (QPushButton *button : {ui.pbDontDownload, ui.pbDownload}) {
+    button->setMinimumWidth(button->sizeHint().width() + 20);
+  }
+
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 }
 
@@ -44,16 +55,13 @@ void frmListSubtitles::setSubtitlesList(QList<SubtitleInfo> list) {
   foreach (SubtitleInfo s, list) {
     bool highlight = (s.resolution != SUBTITLE_UNKNOWN);
 
-    QBrush brush((s.resolution == SUBTITLE_GOOD) ? QColor(qRgb(200, 255, 200))
-                                                 : QColor(qRgb(255, 200, 200)));
-
     QListWidgetItem *listItem = new QListWidgetItem();
 
     ui.twSubtitles->addItem(listItem);
 
     subDataWidget *subData = new subDataWidget();
 
-    if (highlight) listItem->setBackground(brush);
+    listItem->setData(SubtitleItemDelegate::ResolutionRole, s.resolution);
 
     QString lang_path = QString(":/languages/") + s.lang + ".png";
 
@@ -73,8 +81,8 @@ void frmListSubtitles::setSubtitlesList(QList<SubtitleInfo> list) {
     ++i;
   }
 
-  if (goodCount == 0) ui.lbGreenHint->hide();
-  if (badCount == 0) ui.lbRedHint->hide();
+  ui.lbGreenHint->setVisible(goodCount != 0);
+  ui.lbRedHint->setVisible(badCount != 0);
 }
 
 int frmListSubtitles::getSelectedIndex() {

@@ -13,6 +13,7 @@
 *****************************************************************************/
 
 #include "frmoptions.h"
+#include "themecolors.h"
 
 #include "config/qnapiconfig.h"
 
@@ -25,6 +26,7 @@
 #include "forms/frmopensubtitlesconfig.h"
 
 #include "libqnapi.h"
+#include "utils/encodingutils.h"
 
 #include <QLocale>
 
@@ -37,6 +39,12 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
       subtitleFormatsRegistry(LibQNapi::subtitleFormatsRegistry()),
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
   ui.setupUi(this);
+
+  ui.lbUiLangChangeNotice->setStyleSheet(
+      "color: " + ThemeColors::bad(palette()).name());
+  // the Windows 11 style leaves no space around longer button texts
+  ui.pbRestoreDefaults->setMinimumWidth(
+      ui.pbRestoreDefaults->sizeHint().width() + 20);
 
   ui.cbUiLanguage->setItemData(0, "", Qt::UserRole);
   ui.cbUiLanguage->setItemData(1, QLocale(QLocale::English).name(),
@@ -112,7 +120,8 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
   }
 
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 }
 
@@ -120,8 +129,10 @@ frmOptions::~frmOptions() {}
 
 void frmOptions::le7zPathChanged() {
   QFileInfo f(ui.le7zPath->text());
-  ui.le7zPath->setStyleSheet(f.isFile() && f.isExecutable() ? ""
-                                                            : "color:red;");
+  ui.le7zPath->setStyleSheet(
+      f.isFile() && f.isExecutable()
+          ? QString()
+          : "color: " + ThemeColors::bad(palette()).name());
 }
 
 void frmOptions::select7zPath() {
@@ -141,7 +152,10 @@ void frmOptions::select7zPath() {
 
 void frmOptions::leTmpPathChanged() {
   QFileInfo f(ui.leTmpPath->text());
-  ui.leTmpPath->setStyleSheet(f.isDir() && f.isWritable() ? "" : "color:red;");
+  ui.leTmpPath->setStyleSheet(
+      f.isDir() && f.isWritable()
+          ? QString()
+          : "color: " + ThemeColors::bad(palette()).name());
 }
 
 void frmOptions::selectTmpPath() {
@@ -314,12 +328,9 @@ void frmOptions::showAllEncodings() {
   ui.cbEncFrom->clear();
   ui.cbEncTo->clear();
 
-  QList<QByteArray> codecs = QTextCodec::availableCodecs();
-  qSort(codecs.begin(), codecs.end());
-  for (QList<QByteArray>::iterator i = codecs.begin(); i != codecs.end(); i++) {
-    ui.cbEncFrom->addItem(*i);
-    ui.cbEncTo->addItem(*i);
-  }
+  const QStringList encodings = EncodingUtils::availableEncodings();
+  ui.cbEncFrom->addItems(encodings);
+  ui.cbEncTo->addItems(encodings);
 }
 
 void frmOptions::writeConfig() {
@@ -347,6 +358,7 @@ void frmOptions::writeConfig() {
               ui.cbLangBackup->itemData(ui.cbLangBackup->currentIndex())
                   .toString())
           .setNoBackup(ui.cbNoBackup->isChecked())
+          .setLanguageTagEnabled(ui.cbLanguageTag->isChecked())
           .setQuietBatch(ui.cbQuietBatch->isChecked())
           .setSearchPolicy(
               static_cast<SearchPolicy>(ui.cbSearchPolicy->currentIndex()))
@@ -419,6 +431,7 @@ void frmOptions::readConfig(const QNapiConfig &config) {
   ui.cbLangBackup->setCurrentIndex(ui.cbLangBackup->findData(
       SubtitleLanguage(config.generalConfig().backupLanguage()).toTwoLetter()));
   ui.cbNoBackup->setChecked(config.generalConfig().noBackup());
+  ui.cbLanguageTag->setChecked(config.generalConfig().languageTagEnabled());
   ui.cbQuietBatch->setChecked(config.generalConfig().quietBatch());
 
   ui.twEngines->clear();

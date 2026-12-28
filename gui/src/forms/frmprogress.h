@@ -54,11 +54,18 @@ class GetThread : public QNapiThread {
 
   void run();
 
+ private:
+  void collectEngineErrors(QNapi &napi);
+
+ public:
+
   QStringList queue;
   Maybe<QString> specificEngine;
   QList<SubtitleInfo> subStatusList;
   int napiSuccess, napiFail;
   QString criticalMessage;
+  QStringList engineErrors;
+  QStringList engineNotices;
   QMutex waitForDlg;
   int selIdx;
   QNapiConfig config;
@@ -68,7 +75,7 @@ class frmProgress : public QWidget {
   Q_OBJECT
 
  public:
-  frmProgress(QWidget *parent = 0, Qt::WindowFlags f = 0);
+  frmProgress(QWidget *parent = 0, Qt::WindowFlags f = {});
 
   void clearSpecificEngine() { getThread.setSpecificEngine(nothing()); }
   void setSpecificEngine(QString engine) {

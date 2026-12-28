@@ -14,6 +14,9 @@
 
 #include "frmabout.h"
 #include "libqnapi.h"
+#include "themecolors.h"
+
+#include <QPainter>
 
 frmAbout::frmAbout(QWidget* parent, Qt::WindowFlags f) : QDialog(parent, f) {
   ui.setupUi(this);
@@ -23,11 +26,23 @@ frmAbout::frmAbout(QWidget* parent, Qt::WindowFlags f) : QDialog(parent, f) {
   ui.lbQtVersion->setText(QString("Qt version: ") + qVersion());
 
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 
   ui.lbQNapiIcon->setPixmap(QIcon(":/icon/qnapi.png").pixmap(64));
   ui.lbNPBanner->setPixmap(QIcon(":/icon/napiprojekt.jpg").pixmap(128, 35));
-  ui.lbOSBanner->setPixmap(QIcon(":/icon/opensubtitles.png").pixmap(150, 51));
+
+  QPixmap osBanner = QIcon(":/icon/opensubtitles.png").pixmap(150, 51);
+  if (ThemeColors::isDark(palette())) {
+    // the logo has dark text on a transparent background
+    QPixmap background(osBanner.size());
+    background.setDevicePixelRatio(osBanner.devicePixelRatio());
+    background.fill(Qt::white);
+    QPainter(&background).drawPixmap(0, 0, osBanner);
+    osBanner = background;
+  }
+  ui.lbOSBanner->setPixmap(osBanner);
+
   ui.lbN24Banner->setPixmap(QIcon(":/icon/napisy24.gif").pixmap(130, 34));
 }

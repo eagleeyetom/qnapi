@@ -56,6 +56,7 @@ void ConfigWriter::writeGeneralConfig(const GeneralConfig& generalConfig,
   settings.setValue("qnapi/change_permissions",
                     generalConfig.changePermissionsEnabled());
   settings.setValue("qnapi/permissions", generalConfig.changePermissionsTo());
+  settings.setValue("qnapi/language_tag", generalConfig.languageTagEnabled());
 }
 
 void ConfigWriter::writeEnabledEngines(
@@ -86,6 +87,7 @@ void ConfigWriter::writeEngineConfig(QString engineName,
                                      QSettings& settings) const {
   settings.setValue(engineName + "/nick", engineConfig.nick());
   settings.setValue(engineName + "/password", engineConfig.password());
+  settings.setValue(engineName + "/apiKey", engineConfig.apiKey());
 }
 
 void ConfigWriter::writePostProcessingConfig(

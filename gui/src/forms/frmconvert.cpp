@@ -13,12 +13,14 @@
 *****************************************************************************/
 
 #include "frmconvert.h"
+#include "themecolors.h"
 #include "libqnapi.h"
 #include "movieinfo/movieinfoprovider.h"
 #include "qnapiopendialog.h"
 
 #include <QDesktopServices>
-#include <QDesktopWidget>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -38,7 +40,8 @@ frmConvert::frmConvert(QWidget *parent, Qt::WindowFlags f)
   setAttribute(Qt::WA_QuitOnClose, false);
 
   QRect position = frameGeometry();
-  position.moveCenter(QDesktopWidget().availableGeometry().center());
+  position.moveCenter(
+      QGuiApplication::primaryScreen()->availableGeometry().center());
   move(position.topLeft());
 
   ui.lbDetectedFormatValue->setText("");
@@ -95,10 +98,11 @@ void frmConvert::srcSubFileLoaded(const QString &srcSubFileName) {
     QString detectedFormat = subConverter.detectFormat(srcSubFileName);
     if (detectedFormat.isEmpty()) {
       ui.lbDetectedFormatValue->setText(tr("incorrect"));
-      ui.lbDetectedFormatValue->setStyleSheet("QLabel { color: red }");
+      ui.lbDetectedFormatValue->setStyleSheet(
+          "color: " + ThemeColors::bad(palette()).name());
     } else {
       ui.lbDetectedFormatValue->setText(detectedFormat);
-      ui.lbDetectedFormatValue->setStyleSheet("QLabel { color: black }");
+      ui.lbDetectedFormatValue->setStyleSheet("");
     }
     srcFormat = detectedFormat;
   } else {
