@@ -69,7 +69,7 @@ jobs:
               tags="${VER}-rc1 ${VER}"
             fi
           else
-            # one tag is enough here and saves scarce macOS runners
+            # one tag is enough here
             tags="${VER}-rc1"
             dry_run=true
           fi
@@ -100,10 +100,6 @@ jobs:
   assemble:
     name: Assemble ${{ matrix.tag }}
     needs: [plan, build]
-    # GitHub cancels macOS jobs when it has no free runner. The release is then
-    # made without the .dmg; re-running the failed job adds it. The packages of
-    # the other systems are required: downloading a missing one fails.
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -137,12 +133,6 @@ jobs:
           name: QNapi-${{ matrix.tag }}-x86_64.AppImage
           path: artifacts/packages
 
-      - uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: QNapi-${{ matrix.tag }}.dmg
-          path: artifacts/packages
-
       - id: deb
         run: echo "name=$(sh scripts/release-meta.sh debian-artifact-name "$TAG")" >> "$GITHUB_OUTPUT"
 
@@ -160,7 +150,6 @@ jobs:
           find artifacts -type f -name 'qnapi_*.deb' | while IFS= read -r f; do
             cp -v "$f" "dist/$(basename "$f" | tr '~' '.')"
           done
-          find artifacts -type f -name 'QNapi-*.dmg' -exec cp -v {} dist/ \;
           find artifacts -type f -name 'QNapi-*-setup.exe' -exec cp -v {} dist/ \;
 
           out=$(find artifacts -type f -name qnapi.exe -printf '%h\n' | head -n1)
@@ -230,11 +219,15 @@ jobs:
           if sh scripts/release-meta.sh is-prerelease "$TAG"; then
             prerelease_args=--prerelease
           fi
-          if [ ! -f "dist/QNapi-${TAG}.dmg" ]; then
+          dmg="QNapi-${TAG}.dmg"
+          if gh release download "$TAG" --pattern "$dmg" --dir dist 2> /dev/null; then
+            # a re-run after Codemagic added the macOS package
+            (cd dist && sha256sum "$dmg" >> SHA256SUMS)
+          else
+            # scripts/add_macos_to_release.sh removes this line
             printf '\nThe macOS package is not available yet and will be added later.\n' >> notes.md
           fi
           if gh release view "$TAG" > /dev/null 2>&1; then
-            # a re-run, e.g. to add the macOS package
             gh release upload "$TAG" --clobber dist/*
             gh release edit "$TAG" --notes-file notes.md
             exit 0

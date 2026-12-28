@@ -14,6 +14,10 @@ on:
       upload_artifacts:
         type: boolean
         default: true
+      include_macos:
+        description: Also build on macOS. Off because GitHub often has no free runner; Codemagic builds the .dmg.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -146,6 +150,7 @@ jobs:
 
   macos:
     name: macOS (Qt 6.12)
+    if: inputs.include_macos
     runs-on: macos-latest
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}

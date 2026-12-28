@@ -142,7 +142,7 @@ check_artifacts() {
   missing=0
   for f in $(expected_artifacts "$tag"); do
     if [ ! -f "$dir/$f" ]; then
-      # GitHub often has no macOS runner; release.yml adds the .dmg later
+      # Codemagic builds the .dmg and adds it to the release later
       case "$f" in *.dmg) echo "warning: no macOS package: $f" >&2; continue ;; esac
       echo "missing artifact: $f" >&2
       missing=1

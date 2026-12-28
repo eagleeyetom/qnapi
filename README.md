@@ -25,7 +25,8 @@ is required):
 * `QNapi-<version>-setup.exe` - Windows installer
 * `qnapi_<version>_amd64.deb` - Debian package (Ubuntu 24.04 or newer)
 * `QNapi-<version>-x86_64.AppImage` - for other Linux systems (as new as Ubuntu 24.04)
-* `QNapi-<version>.dmg` - macOS disk image (Apple silicon, macOS 14.4 or newer)
+* `QNapi-<version>.dmg` - macOS disk image (Apple silicon, macOS 14.4 or newer; built
+  by Codemagic, see below)
 * `qnapi-windows-x64` - Windows version that runs without installing (the only
   one that comes as a `.zip`)
 
@@ -38,8 +39,9 @@ tag such as `0.3.0` or `0.3.0-rc1` is pushed.
 ### macOS package on Codemagic
 
 GitHub often has no free macOS runner, so [Codemagic](https://codemagic.io) builds the
-`.dmg` as well (`codemagic.yaml`). It builds version tags and adds the `.dmg` to the GitHub
-Release when GitHub has not. *Start new build* builds any branch without publishing.
+`.dmg` (`codemagic.yaml`). It builds version tags and adds the `.dmg` to the GitHub Release.
+GitHub Actions builds it only when *macos* is ticked in *Run workflow*. *Start new build* builds any branch without publishing, or,
+with the *tag* field filled in, builds that tag and adds the `.dmg` to its release.
 It needs, in the settings of the application in Codemagic:
 
 * the variable `GITHUB_TOKEN` in the group `github`, marked *Secret*: a fine-grained GitHub
