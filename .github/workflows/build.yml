@@ -74,7 +74,7 @@ jobs:
 
       - name: Build Debian package
         run: |
-          sudo apt-get install -y --no-install-recommends debhelper dpkg-dev fakeroot
+          sudo apt-get install -y --no-install-recommends build-essential debhelper fakeroot
           if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
             sh scripts/release-meta.sh prepare-debian-changelog "$QNAPI_DISPLAYABLE_VERSION"
           fi
@@ -241,6 +241,9 @@ jobs:
         with:
           version: '6.12.*'
           arch: win64_msvc2022_64
+          # aqtinstall 3.3.0 does not find Qt 6.11+ for Windows; this is the fix
+          # merged upstream (PR 1000), to be dropped after the next release
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b
           modules: qt5compat
           tools: tools_opensslv3_x64
           cache: true
