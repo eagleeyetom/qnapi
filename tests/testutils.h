@@ -65,6 +65,8 @@ class FakeEngine : public SubtitleDownloadEngine {
   QMap<QString, QList<Result>> results;
   QString errorOnSearch;
   bool downloadSucceeds = true;
+  QString fileSuffix = "srt";
+  QByteArray fileContent;  // empty: a SubRip entry with the result's name
   QStringList searchedLanguages;
   QStringList downloadedNames;
 
@@ -94,7 +96,8 @@ class FakeEngine : public SubtitleDownloadEngine {
   bool unpack(QUuid id) {
     Maybe<SubtitleInfo> s = resolveById(id);
     if (!s) return false;
-    subtitlesTmp = tmpPath + "/" + s.value().name + ".srt";
+    subtitlesTmp = tmpPath + "/" + s.value().name + "." + fileSuffix;
+    if (!fileContent.isEmpty()) return writeFile(subtitlesTmp, fileContent);
     return writeFile(subtitlesTmp, "1\n00:00:01,000 --> 00:00:02,000\n" +
                                        s.value().name.toUtf8() + "\n\n");
   }

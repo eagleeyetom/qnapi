@@ -26,6 +26,10 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ### Fixed
 
+- Subtitles in the SRT format are saved as `.srt` also when the service delivers
+  them as `.txt`, unless another extension is chosen in the options.
+- The options window showed the default target format, SRT, as no conversion, and
+  saving the options turned the conversion off.
 - Subtitles list, converter, options and About window are readable with a dark
   system theme. Matching and not matching subtitles are marked with a colored
   bar and a light tint, and long names are shortened to fit the list.

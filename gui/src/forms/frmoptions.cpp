@@ -478,7 +478,8 @@ void frmOptions::readConfig(const QNapiConfig &config) {
 
   int formatIdx = 1;
   foreach (QString format, subtitleFormatsRegistry->listFormatNames()) {
-    if (config.postProcessingConfig().subFormat() == format) {
+    if (config.postProcessingConfig().subFormat().compare(
+            format, Qt::CaseInsensitive) == 0) {
       ui.cbSubFormat->setCurrentIndex(formatIdx);
     }
     ++formatIdx;
