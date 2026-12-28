@@ -39,7 +39,8 @@ tag such as `0.3.0` or `0.3.0-rc1` is pushed.
 
 GitHub often has no free macOS runner, so [Codemagic](https://codemagic.io) builds the
 `.dmg` as well (`codemagic.yaml`). It builds version tags and adds the `.dmg` to the GitHub
-Release when GitHub has not. *Start new build* builds any branch without publishing.
+Release when GitHub has not. *Start new build* builds any branch without publishing, or,
+with the *tag* field filled in, builds that tag and adds the `.dmg` to its release.
 It needs, in the settings of the application in Codemagic:
 
 * the variable `GITHUB_TOKEN` in the group `github`, marked *Secret*: a fine-grained GitHub

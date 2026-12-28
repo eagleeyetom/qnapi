@@ -7,6 +7,10 @@ workflows:
     name: macOS package
     instance_type: mac_mini_m2
     max_build_duration: 75
+    inputs:
+      tag:
+        description: Version tag (0.3.1 or newer) whose release needs the .dmg. Leave empty to only build the branch.
+        default: ''
     environment:
       groups:
         - github # GITHUB_TOKEN, used only to add the .dmg to the release
@@ -18,6 +22,17 @@ workflows:
         - pattern: '+([0-9]).+([0-9]).+([0-9])*'
           include: true
     scripts:
+      - name: Select the version tag
+        script: |
+          set -e
+          tag="${{ inputs.tag }}"
+          if [ -n "$tag" ]; then
+            git fetch --force --depth 1 origin "refs/tags/$tag:refs/tags/$tag"
+            git checkout --detach "refs/tags/$tag"
+          else
+            tag="$CM_TAG"
+          fi
+          echo "RELEASE_TAG=$tag" >> "$CM_ENV"
       - name: Install Qt and tools
         script: |
           set -e
@@ -31,15 +46,15 @@ workflows:
       - name: Build, test and package
         script: |
           set -e
-          if [ -n "$CM_TAG" ]; then export QNAPI_DISPLAYABLE_VERSION="$CM_TAG"; fi
+          if [ -n "$RELEASE_TAG" ]; then export QNAPI_DISPLAYABLE_VERSION="$RELEASE_TAG"; fi
           env -u GITHUB_TOKEN scripts/build_macos.sh
       - name: Add the package to the GitHub Release
         script: |
           set -e
-          if [ -z "$CM_TAG" ]; then
+          if [ -z "$RELEASE_TAG" ]; then
             echo "Not a tag build, nothing to publish"
             exit 0
           fi
-          scripts/add_macos_to_release.sh "$CM_TAG"
+          scripts/add_macos_to_release.sh "$RELEASE_TAG"
     artifacts:
       - QNapi-*.dmg
