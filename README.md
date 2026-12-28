@@ -14,7 +14,7 @@ and copyright notices.
 
 ## Binary packages
 
-Binary packages of this fork are published at https://github.com/MikoWhy91/qnapi/releases.
+Binary packages are published at https://github.com/eagleeyetom/qnapi/releases.
 Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 Packages are also built by GitHub Actions for every pull request and every change on

@@ -1,3 +1,11 @@
+qnapi (0.3.1-1) unstable; urgency=medium
+
+  * New release 0.3.1, published at https://github.com/eagleeyetom/qnapi
+  * Subtitle files get a language code, and SRT subtitles always .srt
+  * Better detection of damaged UTF-8 subtitles
+
+ -- eagleeyetom <1135618+eagleeyetom@users.noreply.github.com>  Mon, 28 Dec 2026 11:50:00 +0000
+
 qnapi (0.3.0-1) unstable; urgency=medium
 
   * New upstream release 0.3.0 of the maintained fork at
