@@ -26,20 +26,20 @@ class NapiProjektDownloadEngine : public SubtitleDownloadEngine {
   NapiProjektDownloadEngine(
       const QString& tmpPath, const EngineConfig& config,
       const QSharedPointer<const P7ZipDecoder>& p7zipDecoder);
-  ~NapiProjektDownloadEngine();
+  ~NapiProjektDownloadEngine() override;
 
   static SubtitleDownloadEngineMetadata metadata;
   static const char* const pixmapData[];
 
-  SubtitleDownloadEngineMetadata meta() const;
-  const char* const* enginePixmapData() const;
+  SubtitleDownloadEngineMetadata meta() const override;
+  const char* const* enginePixmapData() const override;
 
-  QString checksum(QString filename = "");
-  bool lookForSubtitles(QString lang);
-  QList<SubtitleInfo> listSubtitles();
-  bool download(QUuid id);
-  bool unpack(QUuid id);
-  void cleanup();
+  QString checksum(QString filename = "") override;
+  bool lookForSubtitles(QString lang) override;
+  QList<SubtitleInfo> listSubtitles() override;
+  bool download(QUuid id) override;
+  bool unpack(QUuid id) override;
+  void cleanup() override;
 
   static bool checkUser(const QString& nick, const QString& pass);
 
@@ -51,8 +51,8 @@ class NapiProjektDownloadEngine : public SubtitleDownloadEngine {
   QSharedPointer<const P7ZipDecoder> p7zipDecoder;
 
   QString checksum(QString filename, bool limit10M);
-  Maybe<QString> downloadByLangAndChecksum(QString lang,
-                                           QString checksum) const;
+  std::optional<QString> downloadByLangAndChecksum(QString lang,
+                                                   QString checksum) const;
   QString npLangWrapper(QString lang) const;
   QString napiOS() const;
 };

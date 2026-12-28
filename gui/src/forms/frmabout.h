@@ -25,8 +25,8 @@
 class frmAbout : public QDialog {
   Q_OBJECT
  public:
-  frmAbout(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmAbout() {}
+  frmAbout(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmAbout() override {}
 
  private:
   Ui::frmAbout ui;

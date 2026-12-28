@@ -17,18 +17,18 @@
 
 ShowListArgParser::ShowListArgParser() {}
 
-QVariant ShowListArgParser::parse(const QStringList& args,
-                                  const QNapiConfig& config) const {
+CliArgParser::ParseResult ShowListArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-s") || args.contains("--show-list")) {
-    return QVariant::fromValue(ParsedModifier{
+    return ParsedModifier{
         config.setGeneralConfig(config.generalConfig().setDownloadPolicy(
-            DownloadPolicy::DP_ALWAYS_SHOW_LIST))});
+            DownloadPolicy::DP_ALWAYS_SHOW_LIST))};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> ShowListArgParser::helpInfo() const {
-  return just(HelpInfo{"-s", "--show-list", "",
-                       tr("Always show a list of available subtitles")});
+std::optional<CliArgParser::HelpInfo> ShowListArgParser::helpInfo() const {
+  return HelpInfo{"-s", "--show-list", "",
+                  tr("Always show a list of available subtitles")};
 }

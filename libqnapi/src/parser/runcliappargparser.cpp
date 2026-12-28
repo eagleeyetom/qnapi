@@ -17,22 +17,20 @@
 
 RunCLIAppArgParser::RunCLIAppArgParser() {}
 
-QVariant RunCLIAppArgParser::parse(const QStringList& args,
-                                   const QNapiConfig& config) const {
+CliArgParser::ParseResult RunCLIAppArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-c") || args.contains("--console")) {
     QStringList argsRemovedCLISwitch = args;
     argsRemovedCLISwitch.removeAll("-c");
     argsRemovedCLISwitch.removeAll("--console");
-    return QVariant::fromValue(ParsedCommand{
-        config,
-        QVariant::fromValue(QNapiCommand::RunCLIApp{argsRemovedCLISwitch})});
+    return ParsedCommand{config, QNapiCommand::RunCLIApp{argsRemovedCLISwitch}};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> RunCLIAppArgParser::helpInfo() const {
-  return just(
-      HelpInfo{"-c", "--console", "",
-               tr("Run in command-line mode (requires separate CLI binary)")});
+std::optional<CliArgParser::HelpInfo> RunCLIAppArgParser::helpInfo() const {
+  return HelpInfo{
+      "-c", "--console", "",
+      tr("Run in command-line mode (requires separate CLI binary)")};
 }

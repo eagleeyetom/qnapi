@@ -64,7 +64,7 @@ void ConfigWriter::writeEnabledEngines(
     QSettings& settings) const {
   QStringList enabledEnginesStr;
   typedef QPair<QString, bool> EngineEnableCfg;
-  foreach (EngineEnableCfg engineCfg, enabledEngines) {
+  for (const EngineEnableCfg& engineCfg : enabledEngines) {
     QString engineName = engineCfg.first;
     QString engineEnableStr = engineCfg.second ? "on" : "off";
     enabledEnginesStr << engineName + ":" + engineEnableStr;
@@ -76,7 +76,7 @@ void ConfigWriter::writeEnabledEngines(
 void ConfigWriter::writeEnginesConfig(
     const QMap<QString, EngineConfig>& enginesConfig,
     QSettings& settings) const {
-  foreach (QString engineName, enginesConfig.keys()) {
+  for (const QString& engineName : enginesConfig.keys()) {
     const EngineConfig& engineConfig = *enginesConfig.find(engineName);
     writeEngineConfig(engineName, engineConfig, settings);
   }

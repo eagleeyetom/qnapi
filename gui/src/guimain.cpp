@@ -28,49 +28,47 @@
 
 namespace GuiMain {
 
-int processCommand(QNapiApp &app, QVariant cliCommand,
+int processCommand(QNapiApp &app, const QNapiCommand::Command &cliCommand,
                    const QNapiConfig &config,
                    const QList<QSharedPointer<CliArgParser>> &cliArgParsers) {
   using namespace QNapiCommand;
 
-  if (cliCommand.canConvert<RunCLIApp>()) {
-    QStringList cliArgs = cliCommand.value<RunCLIApp>().arguments;
-    return GuiMain::runCLI(cliArgs);
+  if (auto cli = std::get_if<RunCLIApp>(&cliCommand)) {
+    return GuiMain::runCLI(cli->arguments);
 
-  } else if (cliCommand.canConvert<ShowVersion>()) {
+  } else if (std::holds_alternative<ShowVersion>(cliCommand)) {
     std::cout << QString("QNapi %1")
                      .arg(LibQNapi::displayableVersion())
                      .toStdString()
               << std::endl;
     return 0;
-  } else if (cliCommand.canConvert<ShowHelp>()) {
+  } else if (std::holds_alternative<ShowHelp>(cliCommand)) {
     auto helpLines = HelpHelper::formatHelpLinesText(cliArgParsers, 30, 64);
 
     showHelpText(helpLines.join("\n"));
 
     return 0;
-  } else if (cliCommand.canConvert<ShowHelpLanguages>()) {
+  } else if (std::holds_alternative<ShowHelpLanguages>(cliCommand)) {
     showHelpLanguages(config);
 
     return 0;
-  } else if (cliCommand.canConvert<ShowOptions>()) {
+  } else if (std::holds_alternative<ShowOptions>(cliCommand)) {
     app.showSettings();
     return 0;
 
-  } else if (cliCommand.canConvert<ScanDirectory>()) {
+  } else if (auto scan = std::get_if<ScanDirectory>(&cliCommand)) {
     app.setQuitOnLastWindowClosed(true);
     app.progress()->setBatchMode(true);
-    app.showScanDialog(config, cliCommand.value<ScanDirectory>().directory);
+    app.showScanDialog(config, scan->directory);
     return app.exec();
 
-  } else if (cliCommand.canConvert<DownloadSubtitles>()) {
-    QStringList movieFilePaths =
-        cliCommand.value<DownloadSubtitles>().movieFilePaths;
+  } else if (auto download = std::get_if<DownloadSubtitles>(&cliCommand)) {
+    const QStringList &movieFilePaths = download->movieFilePaths;
 
-    if (!app.isInstanceAllowed()) {
-      foreach (QString movieFilePath, movieFilePaths) {
+    if (!app.isPrimaryInstance()) {
+      for (const QString &movieFilePath : movieFilePaths) {
         QFileInfo fi(movieFilePath);
-        app.sendRequest(fi.absoluteFilePath());
+        app.sendToPrimaryInstance(fi.absoluteFilePath());
       }
       return 0;
     }
@@ -109,7 +107,7 @@ void showHelpLanguages(const QNapiConfig &config) {
   SubtitleLanguage L, LB;
   QStringList langs = L.listLanguages();
 
-  foreach (QString lang, langs) {
+  for (const QString &lang : langs) {
     L.setLanguage(lang);
     helpLanguagesLines << QString(" %1 - %2").arg(L.toTwoLetter()).arg(lang);
   }
@@ -134,7 +132,8 @@ void showHelpLanguages(const QNapiConfig &config) {
 }
 
 void showArgParserError(const QString &errorMessage) {
-  QMessageBox::critical(0, tr("QNapi - command line argument parsing error"),
+  QMessageBox::critical(nullptr,
+                        tr("QNapi - command line argument parsing error"),
                         errorMessage, QMessageBox::Close);
 }
 
@@ -145,7 +144,7 @@ static QString cliExecutableName =
     "qnapic";
 #endif
 
-Maybe<QString> cliExecutablePath() {
+std::optional<QString> cliExecutablePath() {
   QStringList searchPaths = {LibQNapi::appExecutableDir};
 
 #ifndef Q_OS_WIN
@@ -158,22 +157,22 @@ Maybe<QString> cliExecutablePath() {
   searchPaths.removeAll("");
 #endif
 
-  foreach (QString path, searchPaths) {
+  for (const QString &path : searchPaths) {
     QString candidate = path + QDir::separator() + cliExecutableName;
     if (QFileInfo(candidate).isExecutable()) {
-      return just(candidate);
+      return candidate;
     }
   }
 
-  return nothing();
+  return std::nullopt;
 }
 
-bool isCLIAvailable() { return cliExecutablePath(); }
+bool isCLIAvailable() { return cliExecutablePath().has_value(); }
 
 int runCLI(const QStringList &args) {
   auto maybeCliExecutablePath = cliExecutablePath();
   if (!maybeCliExecutablePath) {
-    QMessageBox::critical(0, tr("QNapi - CLI executable not found"),
+    QMessageBox::critical(nullptr, tr("QNapi - CLI executable not found"),
                           tr("You have requested to run QNapi in command-line "
                              "mode, but unfortunately command-line binary '%1' "
                              "could not be found.")
@@ -189,11 +188,7 @@ void installTranslation(QCoreApplication &app, QTranslator *qtTranslator,
                         QTranslator *translator, const QNapiConfig &config) {
   QString uiLanguage = LibQNapi::uiLanguage(config.generalConfig());
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   QString resourceDir = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
-#else
-  QString resourceDir = QLibraryInfo::location(QLibraryInfo::TranslationsPath);
-#endif
 
   // a missing translation just leaves the UI in English
   (void)qtTranslator->load("qt_" + uiLanguage, resourceDir);
@@ -212,8 +207,8 @@ void regSignal() {
   memset(&sa, 0, sizeof(struct sigaction));
   sigemptyset(&sa.sa_mask);
   sa.sa_handler = sigHandler;
-  sigaction(SIGTERM, &sa, 0);
-  sigaction(SIGINT, &sa, 0);
+  sigaction(SIGTERM, &sa, nullptr);
+  sigaction(SIGINT, &sa, nullptr);
 #endif
 }
 
@@ -234,7 +229,9 @@ void sigHandler(int sig) {
 
   QFileInfoList files = tmpDir.entryInfoList(filters);
 
-  foreach (QFileInfo file, files) { QFile::remove(file.filePath()); }
+  for (const QFileInfo &file : files) {
+    QFile::remove(file.filePath());
+  }
 
   std::cout << QObject::tr("QNapi: finished.").toStdString() << std::endl;
 

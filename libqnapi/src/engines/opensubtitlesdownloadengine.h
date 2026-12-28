@@ -36,22 +36,22 @@ class OpenSubtitlesDownloadEngine : public SubtitleDownloadEngine {
       const QString& tmpPath, const EngineConfig& config,
       const QSharedPointer<const P7ZipDecoder>& p7zipDecoder,
       const QString& qnapiDisplayableVersion, const QString& language);
-  ~OpenSubtitlesDownloadEngine();
+  ~OpenSubtitlesDownloadEngine() override;
 
   static SubtitleDownloadEngineMetadata metadata;
   static const char* const pixmapData[];
   static const QUrl apiKeyUrl;
 
-  SubtitleDownloadEngineMetadata meta() const;
-  const char* const* enginePixmapData() const;
+  SubtitleDownloadEngineMetadata meta() const override;
+  const char* const* enginePixmapData() const override;
 
-  QString checksum(QString filename = "");
-  bool lookForSubtitles(QString lang);
-  QList<SubtitleInfo> listSubtitles();
-  bool download(QUuid id);
-  bool unpack(QUuid id);
-  void cleanup();
-  QString lastError() const;
+  QString checksum(QString filename = "") override;
+  bool lookForSubtitles(QString lang) override;
+  QList<SubtitleInfo> listSubtitles() override;
+  bool download(QUuid id) override;
+  bool unpack(QUuid id) override;
+  void cleanup() override;
+  QString lastError() const override;
 
   static QString toApiLanguage(const QString& lang);
   static QString fromApiLanguage(const QString& apiLang);

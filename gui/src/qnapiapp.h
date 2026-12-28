@@ -15,19 +15,6 @@
 #ifndef __QNAPIAPP__H__
 #define __QNAPIAPP__H__
 
-#include "engines/subtitledownloadenginesregistry.h"
-
-#include "qnapiopendialog.h"
-
-#include "forms/frmabout.h"
-#include "forms/frmconvert.h"
-#include "forms/frmoptions.h"
-#include "forms/frmprogress.h"
-#include "forms/frmscan.h"
-#include "forms/frmsummary.h"
-
-#include "qcumber/qsingleapplication.h"
-
 #include <QAction>
 #include <QApplication>
 #include <QDateTime>
@@ -39,11 +26,26 @@
 #include <QString>
 #include <QSystemTrayIcon>
 
-class QNapiApp : public QSingleApplication {
+#include "engines/subtitledownloadenginesregistry.h"
+#include "forms/frmabout.h"
+#include "forms/frmconvert.h"
+#include "forms/frmoptions.h"
+#include "forms/frmprogress.h"
+#include "forms/frmscan.h"
+#include "forms/frmsummary.h"
+#include "qnapiopendialog.h"
+#include "utils/singleinstance.h"
+
+class QNapiApp : public QApplication {
   Q_OBJECT
  public:
   QNapiApp(int &argc, char **argv, const QString &appName);
-  ~QNapiApp();
+  ~QNapiApp() override;
+
+  bool isPrimaryInstance() const { return singleInstance.isPrimary(); }
+  void sendToPrimaryInstance(const QString &movieFilePath) const {
+    singleInstance.sendToPrimary(movieFilePath);
+  }
 
   void createTrayIcon();
   void showTrayMessage(QString title, QString msg);
@@ -61,26 +63,43 @@ class QNapiApp : public QSingleApplication {
   void showAbout();
   void tryQuit();
 
- signals:
-  void downloadFile(const QString &fileName);
-
  private:
-  bool event(QEvent *ev);
+  bool event(QEvent *ev) override;
 
-  QSystemTrayIcon *trayIcon;
-  QMenu *trayIconMenu, *napiSubMenu, *osSubMenu, *napisy24SubMenu;
-  QAction *getAction, *scanAction, *convertAction, *napiGetAction,
-      *napiCreateUserAction, *osGetAction, *osAddAction, *osCreateUserAction,
-      *napisy24GetAction, *napisy24CreateUserAction, *settingsAction,
-      *aboutAction, *quitAction;
+  SingleInstance singleInstance;
 
-  QNapiOpenDialog *openDialog;
+  QSystemTrayIcon *trayIcon = nullptr;
 
-  frmProgress *f_progress;
-  frmOptions *f_options;
-  frmAbout *f_about;
-  frmScan *f_scan;
-  frmConvert *f_convert;
+  QMenu *trayIconMenu = nullptr;
+  QMenu *napiSubMenu = nullptr;
+  QMenu *osSubMenu = nullptr;
+  QMenu *napisy24SubMenu = nullptr;
+
+  QAction *getAction = nullptr;
+  QAction *scanAction = nullptr;
+  QAction *convertAction = nullptr;
+  QAction *napiGetAction = nullptr;
+  QAction *napiCreateUserAction = nullptr;
+  QAction *osGetAction = nullptr;
+  QAction *osAddAction = nullptr;
+  QAction *osCreateUserAction = nullptr;
+  QAction *napisy24GetAction = nullptr;
+  QAction *napisy24CreateUserAction = nullptr;
+  QAction *settingsAction = nullptr;
+  QAction *aboutAction = nullptr;
+  QAction *quitAction = nullptr;
+
+  QNapiOpenDialog *openDialog = nullptr;
+
+  frmProgress *f_progress = nullptr;
+
+  frmOptions *f_options = nullptr;
+
+  frmAbout *f_about = nullptr;
+
+  frmScan *f_scan = nullptr;
+
+  frmConvert *f_convert = nullptr;
 
   QDateTime creationDT;
 

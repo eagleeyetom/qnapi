@@ -14,148 +14,121 @@
 
 #include "qnapiapp.h"
 
-#include <iostream>
 #include "engines/opensubtitlesdownloadengine.h"
 #include "libqnapi.h"
 
 QNapiApp::QNapiApp(int &argc, char **argv, const QString &appName)
-    : QSingleApplication(argc, argv, appName),
+    : QApplication(argc, argv),
+      singleInstance(appName),
       creationDT(QDateTime::currentDateTime()),
       enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()) {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  setAttribute(Qt::AA_UseHighDpiPixmaps, true);
-#endif
+  setApplicationName(appName);
 
-  openDialog = 0;
-
-  f_progress = 0;
-  f_options = 0;
-  f_about = 0;
-  f_scan = 0;
-  f_convert = 0;
-
-  getAction = 0;
-  scanAction = 0;
-  convertAction = 0;
-  napiGetAction = 0;
-  napiCreateUserAction = 0;
-  osGetAction = 0;
-  osAddAction = 0;
-  settingsAction = 0;
-  aboutAction = 0;
-  quitAction = 0;
-
-  napiSubMenu = 0;
-  osSubMenu = 0;
-  napisy24SubMenu = 0;
-  trayIconMenu = 0;
-  trayIcon = 0;
+  connect(&singleInstance, &SingleInstance::messageReceived, this,
+          [this](const QString &file) { progress()->receiveRequest(file); });
 }
 
 QNapiApp::~QNapiApp() {
-  if (openDialog) delete openDialog;
+  delete openDialog;
 
-  if (f_progress) delete f_progress;
-  if (f_options) delete f_options;
-  if (f_about) delete f_about;
-  if (f_scan) delete f_scan;
-  if (f_convert) delete f_convert;
+  delete f_progress;
+  delete f_options;
+  delete f_about;
+  delete f_scan;
+  delete f_convert;
 
-  if (getAction) delete getAction;
-  if (scanAction) delete scanAction;
-  if (convertAction) delete convertAction;
-  if (napiGetAction) delete napiGetAction;
-  if (napiCreateUserAction) delete napiCreateUserAction;
-  if (osGetAction) delete osGetAction;
-  if (osAddAction) delete osAddAction;
-  if (settingsAction) delete settingsAction;
-  if (aboutAction) delete aboutAction;
-  if (quitAction) delete quitAction;
+  delete getAction;
+  delete scanAction;
+  delete convertAction;
+  delete napiGetAction;
+  delete napiCreateUserAction;
+  delete osGetAction;
+  delete osAddAction;
+  delete settingsAction;
+  delete aboutAction;
+  delete quitAction;
 
-  if (napiSubMenu) delete napiSubMenu;
-  if (osSubMenu) delete osSubMenu;
-  if (napisy24SubMenu) delete napisy24SubMenu;
-  if (trayIconMenu) delete trayIconMenu;
-  if (trayIcon) delete trayIcon;
+  delete napiSubMenu;
+  delete osSubMenu;
+  delete napisy24SubMenu;
+  delete trayIconMenu;
+  delete trayIcon;
 }
 
 frmProgress *QNapiApp::progress() {
   if (!f_progress) {
     f_progress = new frmProgress();
-    if (!f_progress) abort();
-    connect(this, SIGNAL(request(QString)), f_progress,
-            SLOT(receiveRequest(QString)));
-    connect(this, SIGNAL(downloadFile(const QString &)), f_progress,
-            SLOT(receiveRequest(const QString &)));
   }
   return f_progress;
 }
 
 void QNapiApp::createTrayIcon() {
-  getAction = new QAction(tr("Download subtitles"), 0);
+  getAction = new QAction(tr("Download subtitles"), nullptr);
   connect(getAction, &QAction::triggered,
           [this] { showOpenDialog(LibQNapi::loadConfig()); });
 
-  scanAction = new QAction(tr("Scan directories"), 0);
+  scanAction = new QAction(tr("Scan directories"), nullptr);
   connect(scanAction, &QAction::triggered,
           [this] { showScanDialog(LibQNapi::loadConfig()); });
 
-  convertAction = new QAction(tr("Convert subtitles"), 0);
-  connect(convertAction, SIGNAL(triggered()), this, SLOT(showConvertDialog()));
+  convertAction = new QAction(tr("Convert subtitles"), nullptr);
+  connect(convertAction, &QAction::triggered, this,
+          &QNapiApp::showConvertDialog);
 
-  napiGetAction = new QAction(tr("Download subtitles"), 0);
+  napiGetAction = new QAction(tr("Download subtitles"), nullptr);
   connect(napiGetAction, &QAction::triggered,
           [this] { showOpenDialog(LibQNapi::loadConfig(), "NapiProjekt"); });
 
-  napiCreateUserAction = new QAction(tr("Create an account"), 0);
+  napiCreateUserAction = new QAction(tr("Create an account"), nullptr);
   connect(napiCreateUserAction, &QAction::triggered,
           [this] { showCreateAccount("NapiProjekt"); });
 
-  osGetAction = new QAction(tr("Download subtitles"), 0);
+  osGetAction = new QAction(tr("Download subtitles"), nullptr);
   connect(osGetAction, &QAction::triggered,
           [this] { showOpenDialog(LibQNapi::loadConfig(), "OpenSubtitles"); });
 
-  osAddAction = new QAction(tr("Upload subtitles"), 0);
-  connect(osAddAction, SIGNAL(triggered()), this, SLOT(showOSUploadDialog()));
+  osAddAction = new QAction(tr("Upload subtitles"), nullptr);
+  connect(osAddAction, &QAction::triggered, this,
+          &QNapiApp::showOSUploadDialog);
 
-  osCreateUserAction = new QAction(tr("Create an account"), 0);
+  osCreateUserAction = new QAction(tr("Create an account"), nullptr);
   connect(osCreateUserAction, &QAction::triggered,
           [this] { showCreateAccount("OpenSubtitles"); });
 
-  napisy24GetAction = new QAction(tr("Download subtitles"), 0);
+  napisy24GetAction = new QAction(tr("Download subtitles"), nullptr);
   connect(napisy24GetAction, &QAction::triggered,
           [this] { showOpenDialog(LibQNapi::loadConfig(), "Napisy24"); });
 
-  napisy24CreateUserAction = new QAction(tr("Create an account"), 0);
+  napisy24CreateUserAction = new QAction(tr("Create an account"), nullptr);
   connect(napisy24CreateUserAction, &QAction::triggered,
-          [this] { showCreateAccount("OpenSNapisy24ubtitles"); });
+          [this] { showCreateAccount("Napisy24"); });
 
-  settingsAction = new QAction(tr("Settings"), 0);
-  connect(settingsAction, SIGNAL(triggered()), this, SLOT(showSettings()));
+  settingsAction = new QAction(tr("Settings"), nullptr);
+  connect(settingsAction, &QAction::triggered, this, &QNapiApp::showSettings);
 
-  aboutAction = new QAction(tr("About"), 0);
-  connect(aboutAction, SIGNAL(triggered()), this, SLOT(showAbout()));
+  aboutAction = new QAction(tr("About"), nullptr);
+  connect(aboutAction, &QAction::triggered, this, &QNapiApp::showAbout);
 
-  quitAction = new QAction(tr("Quit"), 0);
-  connect(quitAction, SIGNAL(triggered()), this, SLOT(tryQuit()));
+  quitAction = new QAction(tr("Quit"), nullptr);
+  connect(quitAction, &QAction::triggered, this, &QNapiApp::tryQuit);
 
-  napiSubMenu = new QMenu(0);
+  napiSubMenu = new QMenu(nullptr);
   napiSubMenu->setTitle(tr("NapiProjekt"));
   napiSubMenu->addAction(napiGetAction);
   napiSubMenu->addAction(napiCreateUserAction);
 
-  osSubMenu = new QMenu(0);
+  osSubMenu = new QMenu(nullptr);
   osSubMenu->setTitle(tr("OpenSubtitles"));
   osSubMenu->addAction(osGetAction);
   osSubMenu->addAction(osAddAction);
   osSubMenu->addAction(osCreateUserAction);
 
-  napisy24SubMenu = new QMenu(0);
+  napisy24SubMenu = new QMenu(nullptr);
   napisy24SubMenu->setTitle(tr("Napisy24"));
   napisy24SubMenu->addAction(napisy24GetAction);
   napisy24SubMenu->addAction(napisy24CreateUserAction);
 
-  trayIconMenu = new QMenu(0);
+  trayIconMenu = new QMenu(nullptr);
   trayIconMenu->addAction(getAction);
   trayIconMenu->addAction(scanAction);
   trayIconMenu->addAction(convertAction);
@@ -169,13 +142,13 @@ void QNapiApp::createTrayIcon() {
   trayIconMenu->addSeparator();
   trayIconMenu->addAction(quitAction);
 
-  trayIcon = new QSystemTrayIcon(0);
+  trayIcon = new QSystemTrayIcon(nullptr);
   trayIcon->setContextMenu(trayIconMenu);
 
   trayIcon->setIcon(QIcon::fromTheme("qnapi-panel", QIcon(":/icon/qnapi.png")));
 
-  connect(trayIcon, SIGNAL(activated(QSystemTrayIcon::ActivationReason)), this,
-          SLOT(trayIconActivated(QSystemTrayIcon::ActivationReason)));
+  connect(trayIcon, &QSystemTrayIcon::activated, this,
+          &QNapiApp::trayIconActivated);
 
   trayIcon->show();
 }
@@ -195,7 +168,7 @@ bool QNapiApp::showOpenDialog(const QNapiConfig &config, QString engine) {
     }
 
     openDialog = new QNapiOpenDialog(
-        0, tr("Select one or more video files to download subtitles for"),
+        nullptr, tr("Select one or more video files to download subtitles for"),
         initDir, QNapiOpenDialog::Movies);
   } else if (openDialog) {
     openDialog->raise();
@@ -215,7 +188,7 @@ bool QNapiApp::showOpenDialog(const QNapiConfig &config, QString engine) {
   }
 
   delete openDialog;
-  openDialog = 0;
+  openDialog = nullptr;
 
   if (!fileList.isEmpty()) {
     if (!engine.isEmpty()) {
@@ -252,7 +225,7 @@ bool QNapiApp::showScanDialog(const QNapiConfig &config, QString init_dir) {
   }
 
   delete f_scan;
-  f_scan = 0;
+  f_scan = nullptr;
   return result;
 }
 
@@ -267,11 +240,11 @@ void QNapiApp::showConvertDialog() {
   f_convert->exec();
 
   delete f_convert;
-  f_convert = 0;
+  f_convert = nullptr;
 }
 
 void QNapiApp::showCreateAccount(const QString &engineName) const {
-  Maybe<QUrl> maybeRegistrationUrl =
+  std::optional<QUrl> maybeRegistrationUrl =
       enginesRegistry->engineMetadata(engineName).registrationUrl();
 
   if (maybeRegistrationUrl) {
@@ -280,8 +253,9 @@ void QNapiApp::showCreateAccount(const QString &engineName) const {
 }
 
 void QNapiApp::showOSUploadDialog() const {
-  Maybe<QUrl> maybeUploadUrl =
-      enginesRegistry->engineMetadata(OpenSubtitlesDownloadEngine::metadata.name())
+  std::optional<QUrl> maybeUploadUrl =
+      enginesRegistry
+          ->engineMetadata(OpenSubtitlesDownloadEngine::metadata.name())
           .uploadUrl();
 
   if (maybeUploadUrl) {
@@ -303,7 +277,7 @@ void QNapiApp::showSettings() {
   if (f_options->exec() == QDialog::Accepted) f_options->writeConfig();
 
   delete f_options;
-  f_options = 0;
+  f_options = nullptr;
 }
 
 void QNapiApp::showAbout() {
@@ -314,7 +288,7 @@ void QNapiApp::showAbout() {
   }
   f_about->exec();
   delete f_about;
-  f_about = 0;
+  f_about = nullptr;
 }
 
 void QNapiApp::tryQuit() {
@@ -334,7 +308,7 @@ bool QNapiApp::event(QEvent *ev) {
   if (ev->type() == QEvent::FileOpen) {
     bool batchMode = creationDT.secsTo(QDateTime::currentDateTime()) <= 1;
     progress()->setBatchMode(batchMode);
-    emit downloadFile(static_cast<QFileOpenEvent *>(ev)->file());
+    progress()->receiveRequest(static_cast<QFileOpenEvent *>(ev)->file());
   } else {
     return QApplication::event(ev);
   }

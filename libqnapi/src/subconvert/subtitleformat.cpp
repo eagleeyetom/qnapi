@@ -41,7 +41,7 @@ QVector<SubToken> SubtitleFormat::decodeTokenStream(QString tokenStream) const {
 
     bool matched = false;
 
-    foreach (QString token, tokenTypes.keys()) {
+    for (const QString& token : tokenTypes.keys()) {
       if (tokenStream.startsWith(token, Qt::CaseInsensitive)) {
         tok.type = tokenTypes[token];
         tokenStream.remove(0, token.size());

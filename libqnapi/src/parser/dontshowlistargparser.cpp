@@ -16,18 +16,18 @@
 
 DontShowListArgParser::DontShowListArgParser() {}
 
-QVariant DontShowListArgParser::parse(const QStringList& args,
-                                      const QNapiConfig& config) const {
+CliArgParser::ParseResult DontShowListArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-d") || args.contains("--dont-show-list")) {
-    return QVariant::fromValue(ParsedModifier{
+    return ParsedModifier{
         config.setGeneralConfig(config.generalConfig().setDownloadPolicy(
-            DownloadPolicy::DP_NEVER_SHOW_LIST))});
+            DownloadPolicy::DP_NEVER_SHOW_LIST))};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> DontShowListArgParser::helpInfo() const {
-  return just(HelpInfo{"-d", "--dont-show-list", "",
-                       tr("Never show a list of available subtitles")});
+std::optional<CliArgParser::HelpInfo> DontShowListArgParser::helpInfo() const {
+  return HelpInfo{"-d", "--dont-show-list", "",
+                  tr("Never show a list of available subtitles")};
 }

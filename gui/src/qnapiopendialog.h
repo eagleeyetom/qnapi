@@ -32,7 +32,7 @@ class QNapiOpenDialog : public QFileDialog {
  public:
   enum FilterMode { None, Movies, Subtitles };
 
-  QNapiOpenDialog(QWidget* parent = 0, const QString& caption = QString(),
+  QNapiOpenDialog(QWidget* parent = nullptr, const QString& caption = QString(),
                   const QString& init_path = QString(),
                   FilterMode filterMode = None);
 

@@ -52,7 +52,7 @@ QNapiOpenDialog::QNapiOpenDialog(QWidget* parent, const QString& caption,
 
   QList<QUrl> urls = sidebarUrls();
 
-  foreach (QString sideUrl, sideUrls) {
+  for (const QString& sideUrl : sideUrls) {
     if (!QDir().exists(sideUrl)) continue;
     QUrl url = QUrl::fromLocalFile(sideUrl);
     if (!urls.contains(url)) urls << url;

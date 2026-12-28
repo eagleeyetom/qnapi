@@ -30,7 +30,8 @@ frmNapisy24Config::frmNapisy24Config(const EngineConfig &config,
   QIcon napisy24Icon = QIcon(QPixmap(Napisy24DownloadEngine::pixmapData));
   setWindowIcon(napisy24Icon);
 
-  connect(ui.pbRegister, SIGNAL(clicked()), this, SLOT(pbRegisterClicked()));
+  connect(ui.pbRegister, &QPushButton::clicked, this,
+          &frmNapisy24Config::pbRegisterClicked);
 
   QRect position = frameGeometry();
   position.moveCenter(
@@ -46,7 +47,7 @@ void frmNapisy24Config::accept() {
 }
 
 void frmNapisy24Config::pbRegisterClicked() {
-  Maybe<QUrl> maybeRegistrationUrl =
+  std::optional<QUrl> maybeRegistrationUrl =
       Napisy24DownloadEngine::metadata.registrationUrl();
 
   if (maybeRegistrationUrl) {

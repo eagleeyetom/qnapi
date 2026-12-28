@@ -17,16 +17,15 @@
 
 ShowHelpArgParser::ShowHelpArgParser() {}
 
-QVariant ShowHelpArgParser::parse(const QStringList& args,
-                                  const QNapiConfig& config) const {
+CliArgParser::ParseResult ShowHelpArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-h") || args.contains("--help")) {
-    return QVariant::fromValue(
-        ParsedCommand{config, QVariant::fromValue(QNapiCommand::ShowHelp())});
+    return ParsedCommand{config, QNapiCommand::ShowHelp()};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> ShowHelpArgParser::helpInfo() const {
-  return just(HelpInfo{"-h", "--help", "", tr("Show help text")});
+std::optional<CliArgParser::HelpInfo> ShowHelpArgParser::helpInfo() const {
+  return HelpInfo{"-h", "--help", "", tr("Show help text")};
 }

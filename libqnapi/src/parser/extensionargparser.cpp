@@ -17,20 +17,20 @@
 
 ExtensionArgParser::ExtensionArgParser() {}
 
-QVariant ExtensionArgParser::parse(const QStringList& args,
-                                   const QNapiConfig& config) const {
+CliArgParser::ParseResult ExtensionArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   int idx = args.indexOf("-e");
   if (idx == -1) {
     idx = args.indexOf("--extension");
   }
   if (idx == -1) {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 
   if (idx == args.size() - 1) {
-    return QVariant::fromValue(
-        ParseError{tr("You need to pass subtitles extension after %1 argument")
-                       .arg(args[idx])});
+    return ParseError{
+        tr("You need to pass subtitles extension after %1 argument")
+            .arg(args[idx])};
   }
 
   QString ext = args[idx + 1];
@@ -38,15 +38,15 @@ QVariant ExtensionArgParser::parse(const QStringList& args,
   if (!QRegularExpression(QRegularExpression::anchoredPattern("[A-Za-z0-9]+"))
            .match(ext)
            .hasMatch()) {
-    return QVariant::fromValue(ParseError{
-        tr("Invalid target subtitles extension passed: %1").arg(ext)});
+    return ParseError{
+        tr("Invalid target subtitles extension passed: %1").arg(ext)};
   } else {
-    return QVariant::fromValue(ParsedModifier{config.setPostProcessingConfig(
-        config.postProcessingConfig().setSubExtension(ext))});
+    return ParsedModifier{config.setPostProcessingConfig(
+        config.postProcessingConfig().setSubExtension(ext))};
   }
 }
 
-Maybe<CliArgParser::HelpInfo> ExtensionArgParser::helpInfo() const {
-  return just(HelpInfo{"-e", "--extension", tr("ext"),
-                       tr("Select target subtitles file extension")});
+std::optional<CliArgParser::HelpInfo> ExtensionArgParser::helpInfo() const {
+  return HelpInfo{"-e", "--extension", tr("ext"),
+                  tr("Select target subtitles file extension")};
 }

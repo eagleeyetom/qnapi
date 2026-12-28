@@ -12,6 +12,23 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ## [Unreleased]
 
+### Changed
+
+- Building needs Qt 6.4 or newer, CMake 3.21 and a C++20 compiler. Qt 5 and the
+  Qt5Compat module are no longer used.
+- Text encodings come from Qt 6 itself. ISO-8859-16 is no longer available. The
+  macOS app reads and writes only Unicode and ISO-8859-1, and leaves the encoding
+  of other subtitles (e.g. windows-1250) unchanged.
+- The list of all encodings in the options shows only their usual names.
+- Opening files in an already running QNapi uses one implementation on all
+  systems. File paths can be longer than 2 KB on Windows.
+
+### Fixed
+
+- Files opened while QNapi waits in the notification area are downloaded also
+  when nothing has been downloaded since it started.
+- "Create an account" in the Napisy24 menu opens the registration page.
+
 ## [0.3.1] - 2026-12-28
 
 First release published at

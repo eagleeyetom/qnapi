@@ -23,17 +23,17 @@ class subDataWidget : public QWidget {
   Q_OBJECT
 
  public:
-  explicit subDataWidget(QWidget *parent = 0);
+  explicit subDataWidget(QWidget *parent = nullptr);
   void setSubData(const QIcon &stateIcon, QString name, const QIcon &langIcon,
                   const QIcon &engineIcon);
   void setSubData(const QIcon &stateIcon, QString name);
   void setSubData(QString name, QString ext, const QIcon &langIcon,
                   const QIcon &engineIcon);
   void clearAll();
-  ~subDataWidget();
+  ~subDataWidget() override;
 
  protected:
-  void resizeEvent(QResizeEvent *event);
+  void resizeEvent(QResizeEvent *event) override;
 
  private:
   Ui::subDataWidget *ui;

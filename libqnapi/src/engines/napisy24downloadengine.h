@@ -28,20 +28,20 @@ class Napisy24DownloadEngine : public SubtitleDownloadEngine {
   Napisy24DownloadEngine(const QString& tmpPath, const EngineConfig& config,
                          const QSharedPointer<const P7ZipDecoder>& p7zipDecoder,
                          const QStringList& subtitleExtensions);
-  ~Napisy24DownloadEngine();
+  ~Napisy24DownloadEngine() override;
 
   static SubtitleDownloadEngineMetadata metadata;
   static const char* const pixmapData[];
 
-  SubtitleDownloadEngineMetadata meta() const;
-  const char* const* enginePixmapData() const;
+  SubtitleDownloadEngineMetadata meta() const override;
+  const char* const* enginePixmapData() const override;
 
-  QString checksum(QString filename = "");
-  bool lookForSubtitles(QString lang);
-  QList<SubtitleInfo> listSubtitles();
-  bool download(QUuid id);
-  bool unpack(QUuid id);
-  void cleanup();
+  QString checksum(QString filename = "") override;
+  bool lookForSubtitles(QString lang) override;
+  QList<SubtitleInfo> listSubtitles() override;
+  bool download(QUuid id) override;
+  bool unpack(QUuid id) override;
+  void cleanup() override;
 
  private:
   QPair<QString, QString> getCredentials() const;

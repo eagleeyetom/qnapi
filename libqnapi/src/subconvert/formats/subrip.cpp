@@ -32,7 +32,7 @@ bool SubRipSubtitleFormat::detect(const QStringList &lines) const {
 
   QString firstEntryBuff;
 
-  foreach (QString line, lines2) {
+  for (const QString &line : lines2) {
     if (line.isEmpty()) break;
     firstEntryBuff += line + "\n";
   }
@@ -58,7 +58,7 @@ SubFile SubRipSubtitleFormat::decode(const QStringList &lines) const {
   QString tokensBuff = "", numsBuff;
   SrtTimestamps tss = {};
 
-  foreach (QString line, lines) {
+  for (const QString &line : lines) {
     QRegularExpressionMatch m1, m2;
     if ((m1 = r1.match(line)).hasMatch()) {
       if (!tokensBuff.isEmpty()) addEntry(sf.entries, tokensBuff, tss);
@@ -101,7 +101,7 @@ SubFile SubRipSubtitleFormat::decode(const QStringList &lines) const {
 QStringList SubRipSubtitleFormat::encode(const SubFile &subFile) const {
   QStringList lines;
   int i = 1;
-  foreach (const SubEntry &entry, subFile.entries) {
+  for (const SubEntry &entry : subFile.entries) {
     lines << encodeEntry(entry, i++);
     lines << "";
   }
@@ -128,7 +128,7 @@ void SubRipSubtitleFormat::addEntry(QVector<SubEntry> &entries,
 QStringList SubRipSubtitleFormat::encodeEntry(const SubEntry &entry,
                                               int i) const {
   QString tokensBuff;
-  foreach (const SubToken &token, entry.tokens) {
+  for (const SubToken &token : entry.tokens) {
     tokensBuff += encodeToken(token);
   }
 

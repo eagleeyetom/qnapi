@@ -19,15 +19,15 @@
 
 class TMPlayerSubtitleFormat : public SubtitleFormat {
  public:
-  virtual ~TMPlayerSubtitleFormat() {}
+  ~TMPlayerSubtitleFormat() override {}
 
-  bool isTimeBased() const { return true; }
-  QString formatName() const { return "TMP"; }
-  QString defaultExtension() const { return "txt"; }
+  bool isTimeBased() const override { return true; }
+  QString formatName() const override { return "TMP"; }
+  QString defaultExtension() const override { return "txt"; }
 
-  bool detect(const QStringList &lines) const;
-  SubFile decode(const QStringList &lines) const;
-  QStringList encode(const SubFile &subFile) const;
+  bool detect(const QStringList &lines) const override;
+  SubFile decode(const QStringList &lines) const override;
+  QStringList encode(const SubFile &subFile) const override;
 
  private:
   QString encodeEntry(const SubEntry &entry) const;

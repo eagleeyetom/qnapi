@@ -56,10 +56,10 @@ if(WIN32)
   endif()
 
   # OpenSubtitles is HTTPS-only and Qt loads OpenSSL at runtime without
-  # shipping it. Qt >= 6.5 needs OpenSSL 3, Qt 5.15 - 6.4 OpenSSL 1.1.
+  # shipping it. Qt >= 6.5 needs OpenSSL 3, Qt 6.4 OpenSSL 1.1.
   set(OPENSSL_BIN_DIR "$ENV{OPENSSL_BIN_DIR}" CACHE PATH
       "Directory with the OpenSSL DLLs to install next to the executables")
-  if(${QT}_VERSION VERSION_GREATER_EQUAL 6.5)
+  if(Qt6_VERSION VERSION_GREATER_EQUAL 6.5)
     set(_openssl_suffix "-3")
   else()
     set(_openssl_suffix "-1_1")
@@ -90,17 +90,14 @@ if(WIN32)
     include(InstallRequiredSystemLibraries)
   endif()
 
-  get_target_property(_qmake ${QT}::qmake IMPORTED_LOCATION)
+  get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)
   get_filename_component(_qt_bin_dir "${_qmake}" DIRECTORY)
   find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
   if(WINDEPLOYQT_EXECUTABLE)
     set(_deploy_flags --no-translations --no-system-d3d-compiler --no-opengl-sw --no-quick-import)
-    if(QT_VERSION_MAJOR EQUAL 5)
-      list(APPEND _deploy_flags --no-angle)
-    endif()
     # since Qt 6.5 windeployqt skips the OpenSSL TLS backend by default
     # ("Skipping plugin qopensslbackend.dll. Use -force-openssl")
-    if(_openssl_shipped AND ${QT}_VERSION VERSION_GREATER_EQUAL 6.5)
+    if(_openssl_shipped AND Qt6_VERSION VERSION_GREATER_EQUAL 6.5)
       list(APPEND _deploy_flags --force-openssl)
     endif()
     set(_deploy_targets "")
@@ -124,7 +121,7 @@ if(WIN32)
   endif()
 
   # belt and suspenders: copy the plugin even if windeployqt still skips it
-  if(_openssl_shipped AND ${QT}_VERSION VERSION_GREATER_EQUAL 6.5)
+  if(_openssl_shipped AND Qt6_VERSION VERSION_GREATER_EQUAL 6.5)
     get_filename_component(_qt_root "${_qt_bin_dir}" DIRECTORY)
     set(_openssl_plugin "${_qt_root}/plugins/tls/qopensslbackend.dll")
     if(EXISTS "${_openssl_plugin}")
@@ -134,7 +131,7 @@ if(WIN32)
 endif()
 
 if(APPLE AND QNAPI_BUILD_GUI)
-  get_target_property(_qmake ${QT}::qmake IMPORTED_LOCATION)
+  get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)
   get_filename_component(_qt_bin_dir "${_qmake}" DIRECTORY)
   find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${_qt_bin_dir}")
   configure_file(macx/appdmg.json.in "${PROJECT_BINARY_DIR}/appdmg.json.in" @ONLY)

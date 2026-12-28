@@ -34,8 +34,8 @@
 class frmOptions : public QDialog {
   Q_OBJECT
  public:
-  frmOptions(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmOptions();
+  frmOptions(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmOptions() override;
 
  public slots:
   void writeConfig();
@@ -68,6 +68,7 @@ class frmOptions : public QDialog {
   QSharedPointer<const SubtitleDownloadEnginesRegistry> enginesRegistry;
 
   void showAllEncodings();
+  void selectEncoding(QComboBox *comboBox, const QString &encoding);
 };
 
 #endif

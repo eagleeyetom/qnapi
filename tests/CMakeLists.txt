@@ -2,7 +2,7 @@ set(CMAKE_AUTOUIC OFF)
 
 function(qnapi_add_test name)
   add_executable(${name} ${name}.cpp testutils.h ${ARGN})
-  target_link_libraries(${name} PRIVATE libqnapi Qt::Test)
+  target_link_libraries(${name} PRIVATE libqnapi Qt6::Test)
   add_test(NAME ${name} COMMAND ${name})
   # the tests never need a display, a network connection or the user's
   # QNapi settings
@@ -16,7 +16,6 @@ qnapi_add_test(tst_subconvert)
 qnapi_add_test(tst_encoding)
 qnapi_add_test(tst_config)
 qnapi_add_test(tst_cliargs)
-qnapi_add_test(tst_maybe)
 qnapi_add_test(tst_p7zip)
 qnapi_add_test(tst_opensubtitles mockhttpserver.cpp mockhttpserver.h)
 
@@ -24,6 +23,13 @@ qnapi_add_test(tst_qnapi
     "${PROJECT_SOURCE_DIR}/cli/src/clisubtitlesdownloader.cpp"
     "${PROJECT_SOURCE_DIR}/cli/src/clisubtitlesdownloader.h")
 target_include_directories(tst_qnapi PRIVATE "${PROJECT_SOURCE_DIR}/cli/src")
+
+if(QNAPI_BUILD_GUI)
+  qnapi_add_test(tst_singleinstance
+      "${PROJECT_SOURCE_DIR}/gui/src/utils/singleinstance.cpp"
+      "${PROJECT_SOURCE_DIR}/gui/src/utils/singleinstance.h")
+  target_include_directories(tst_singleinstance PRIVATE "${PROJECT_SOURCE_DIR}/gui/src")
+endif()
 
 # P7ZipDecoder is tested against a real 7-Zip binary when one is available:
 # QNAPI_TEST_7ZIP, the bundled one, or 7z/7za/7zz in PATH

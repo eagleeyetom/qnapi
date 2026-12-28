@@ -36,17 +36,17 @@ frmProgress::frmProgress(QWidget *parent, Qt::WindowFlags f)
 
   setBatchMode(false);
 
-  connect(&getThread, SIGNAL(fileNameChange(const QString &)), ui.lbFileName,
-          SLOT(setText(const QString &)));
-  connect(&getThread, SIGNAL(actionChange(const QString &)), ui.lbAction,
-          SLOT(setText(const QString &)));
-  connect(&getThread, SIGNAL(progressChange(int, int, float)), this,
-          SLOT(updateProgress(int, int, float)));
-  connect(&getThread, SIGNAL(selectSubtitles(QString, SubtitleInfoList)), this,
-          SLOT(selectSubtitles(QString, SubtitleInfoList)));
-  connect(this, SIGNAL(subtitlesSelected(int)), &getThread,
-          SLOT(subtitlesSelected(int)));
-  connect(&getThread, SIGNAL(finished()), this, SLOT(downloadFinished()));
+  connect(&getThread, &GetThread::fileNameChange, ui.lbFileName,
+          &QLabel::setText);
+  connect(&getThread, &GetThread::actionChange, ui.lbAction, &QLabel::setText);
+  connect(&getThread, &GetThread::progressChange, this,
+          &frmProgress::updateProgress);
+  connect(&getThread, &GetThread::selectSubtitles, this,
+          &frmProgress::selectSubtitles);
+  connect(this, &frmProgress::subtitlesSelected, &getThread,
+          &GetThread::subtitlesSelected);
+  connect(&getThread, &GetThread::finished, this,
+          &frmProgress::downloadFinished);
 
   QRect position = frameGeometry();
   position.moveCenter(
@@ -86,21 +86,21 @@ bool frmProgress::download(const QNapiConfig &config) {
 
   // TODO: perform these checks earlier
   if (!napi.checkP7ZipPath()) {
-    QMessageBox::warning(0, tr("Can not find p7zip!"),
+    QMessageBox::warning(nullptr, tr("Can not find p7zip!"),
                          tr("The path to the program p7zip is incorrect!"));
     return false;
   }
 
   if (!napi.checkTmpPath()) {
     QMessageBox::warning(
-        0, tr("Invalid temporary directory!"),
+        nullptr, tr("Invalid temporary directory!"),
         tr("Unable to write to the temporary directory! Check your settings."));
     return false;
   }
 
   if (getThread.queue.isEmpty()) {
     QMessageBox::warning(
-        0, tr("No files!"),
+        nullptr, tr("No files!"),
         tr("Can't download subtitles as no movie files specified!"));
     return false;
   }
@@ -171,15 +171,15 @@ void frmProgress::downloadFinished() {
   mutex.lock();
   if (showSummary) {
     if (!getThread.criticalMessage.isEmpty()) {
-      QMessageBox::critical(0, tr("Critical error!"),
+      QMessageBox::critical(nullptr, tr("Critical error!"),
                             getThread.criticalMessage);
     } else if (queue.size() > 0 && !getThread.subStatusList.isEmpty()) {
       if (!getThread.engineErrors.isEmpty()) {
-        QMessageBox::warning(0, tr("Subtitle engine problems"),
+        QMessageBox::warning(nullptr, tr("Subtitle engine problems"),
                              getThread.engineErrors.join("\n\n"));
       }
       if (!getThread.engineNotices.isEmpty()) {
-        QMessageBox::information(0, tr("Subtitle engine information"),
+        QMessageBox::information(nullptr, tr("Subtitle engine information"),
                                  getThread.engineNotices.join("\n\n"));
       }
       summary.setSummaryList(getThread.subStatusList);
@@ -229,7 +229,7 @@ void frmProgress::dropEvent(QDropEvent *event) {
 
   urlList = event->mimeData()->urls();
 
-  foreach (QUrl url, urlList) {
+  for (const QUrl &url : urlList) {
     info.setFile(url.toLocalFile());
     if (!info.exists() || !info.isFile()) continue;
     enqueueFile(url.toLocalFile());
@@ -237,13 +237,13 @@ void frmProgress::dropEvent(QDropEvent *event) {
 }
 
 GetThread::GetThread() : config(LibQNapi::loadConfig()) {
-  connect(this, SIGNAL(criticalError(const QString &)), this,
-          SLOT(setCriticalMessage(const QString &)));
+  connect(this, &GetThread::criticalError, this,
+          &GetThread::setCriticalMessage);
 }
 
 void GetThread::subtitlesSelected(int idx) {
   selIdx = idx;
-  waitForDlg.unlock();
+  subtitlesChosen.release();
 }
 
 #define ABORT_POINT \
@@ -254,10 +254,10 @@ void GetThread::subtitlesSelected(int idx) {
   }
 
 void GetThread::collectEngineErrors(QNapi &napi) {
-  foreach (QString engineError, napi.takeEngineErrors()) {
+  for (const QString &engineError : napi.takeEngineErrors()) {
     if (!engineErrors.contains(engineError)) engineErrors << engineError;
   }
-  foreach (QString engineNotice, napi.takeEngineNotices()) {
+  for (const QString &engineNotice : napi.takeEngineNotices()) {
     if (!engineNotices.contains(engineNotice)) engineNotices << engineNotice;
   }
 }
@@ -309,7 +309,7 @@ void GetThread::run() {
     SearchPolicy sp = config.generalConfig().searchPolicy();
 
     if (sp == SP_SEARCH_ALL_WITH_BACKUP_LANG) {
-      foreach (QString e, napi.listLoadedEngines()) {
+      for (const QString &e : napi.listLoadedEngines()) {
         emit progressChange(i, queue.size(), 0.4f);
         emit actionChange(
             tr("Searching for subtitles [%1] (%2)...").arg(language, e));
@@ -325,7 +325,7 @@ void GetThread::run() {
         ABORT_POINT
       }
     } else {
-      foreach (QString e, napi.listLoadedEngines()) {
+      for (const QString &e : napi.listLoadedEngines()) {
         emit progressChange(i, queue.size(), 0.4f);
         emit actionChange(
             tr("Searching for subtitles [%1] (%2)...").arg(language, e));
@@ -339,7 +339,7 @@ void GetThread::run() {
       }
 
       if (!found && !languageBackup.isEmpty()) {
-        foreach (QString e, napi.listLoadedEngines()) {
+        for (const QString &e : napi.listLoadedEngines()) {
           emit progressChange(i, queue.size(), 0.45f);
           emit actionChange(
               tr("Searching for subtitles in alternative language [%1] (%2)...")
@@ -368,9 +368,7 @@ void GetThread::run() {
       emit selectSubtitles(QFileInfo(queue[i]).fileName(),
                            napi.listSubtitles());
 
-      waitForDlg.lock();
-      waitForDlg.lock();
-      waitForDlg.unlock();
+      subtitlesChosen.acquire();
     } else {
       selIdx = napi.bestIdx();
     }

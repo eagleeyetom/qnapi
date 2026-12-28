@@ -93,7 +93,6 @@ jobs:
         tag: ${{ fromJSON(needs.plan.outputs.tags) }}
     uses: ./.github/workflows/build.yml
     with:
-      include_qt5: false
       displayable_version: ${{ matrix.tag }}
       upload_artifacts: true
 

@@ -39,6 +39,8 @@ QString StaticConfig::subtitleExtensionsFilter() const {
 
 QString StaticConfig::makeFilter(const QStringList& extensions) const {
   QStringList patterns;
-  foreach (QString extension, extensions) { patterns << "*." + extension; }
+  for (const QString& extension : extensions) {
+    patterns << "*." + extension;
+  }
   return patterns.join(" ");
 }

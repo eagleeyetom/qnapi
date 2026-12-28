@@ -34,8 +34,10 @@ frmOpenSubtitlesConfig::frmOpenSubtitlesConfig(const EngineConfig &config,
       QIcon(QPixmap(OpenSubtitlesDownloadEngine::pixmapData));
   setWindowIcon(openSubtitlesIcon);
 
-  connect(ui.pbRegister, SIGNAL(clicked()), this, SLOT(pbRegisterClicked()));
-  connect(ui.pbGetApiKey, SIGNAL(clicked()), this, SLOT(pbGetApiKeyClicked()));
+  connect(ui.pbRegister, &QPushButton::clicked, this,
+          &frmOpenSubtitlesConfig::pbRegisterClicked);
+  connect(ui.pbGetApiKey, &QPushButton::clicked, this,
+          &frmOpenSubtitlesConfig::pbGetApiKeyClicked);
 
   QRect position = frameGeometry();
   position.moveCenter(
@@ -57,7 +59,7 @@ void frmOpenSubtitlesConfig::pbGetApiKeyClicked() {
 }
 
 void frmOpenSubtitlesConfig::pbRegisterClicked() {
-  Maybe<QUrl> maybeRegistrationUrl =
+  std::optional<QUrl> maybeRegistrationUrl =
       OpenSubtitlesDownloadEngine::metadata.registrationUrl();
 
   if (maybeRegistrationUrl) {

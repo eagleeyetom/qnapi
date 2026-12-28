@@ -17,17 +17,17 @@
 
 ShowHelpLanguagesArgParser::ShowHelpLanguagesArgParser() {}
 
-QVariant ShowHelpLanguagesArgParser::parse(const QStringList& args,
-                                           const QNapiConfig& config) const {
+CliArgParser::ParseResult ShowHelpLanguagesArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-hl") || args.contains("--help-languages")) {
-    return QVariant::fromValue(ParsedCommand{
-        config, QVariant::fromValue(QNapiCommand::ShowHelpLanguages())});
+    return ParsedCommand{config, QNapiCommand::ShowHelpLanguages()};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> ShowHelpLanguagesArgParser::helpInfo() const {
-  return just(HelpInfo{"-hl", "--help-languages", "",
-                       tr("List of available subtitles languages")});
+std::optional<CliArgParser::HelpInfo> ShowHelpLanguagesArgParser::helpInfo()
+    const {
+  return HelpInfo{"-hl", "--help-languages", "",
+                  tr("List of available subtitles languages")};
 }

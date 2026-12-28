@@ -24,15 +24,15 @@ class frmNapiProjektConfig : public QDialog {
   Q_OBJECT
 
  public:
-  frmNapiProjektConfig(const EngineConfig &config, QWidget *parent = 0,
+  frmNapiProjektConfig(const EngineConfig &config, QWidget *parent = nullptr,
                        Qt::WindowFlags f = {});
-  ~frmNapiProjektConfig() {}
+  ~frmNapiProjektConfig() override {}
 
   EngineConfig getConfig() const;
 
  public slots:
 
-  void accept();
+  void accept() override;
   void pbRegisterClicked();
 
  private:

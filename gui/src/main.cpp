@@ -15,10 +15,7 @@
 #include <QMessageBox>
 #include <QStringList>
 #include <QTranslator>
-#include <QVariant>
 
-#include "Either.h"
-#include "Maybe.h"
 #include "guimain.h"
 #include "libqnapi.h"
 #include "parser/backuplangargparser.h"
@@ -34,9 +31,9 @@
 #include "parser/scandirectoryargparser.h"
 #include "parser/showhelpargparser.h"
 #include "parser/showhelplanguagesargparser.h"
-#include "parser/showversionargparser.h"
 #include "parser/showlistargparser.h"
 #include "parser/showoptionsargparser.h"
+#include "parser/showversionargparser.h"
 #include "qnapiapp.h"
 
 int main(int argc, char **argv) {
@@ -72,42 +69,36 @@ int main(int argc, char **argv) {
   auto parseResult =
       CliArgParsersExecutor::executeParsers(cliArgParsers, tailArgs, config);
 
-  if (parseResult.is<Maybe<CliArgParser::ParsedCommand>>()) {
-    auto parsedMaybeCommand =
-        parseResult.as<Maybe<CliArgParser::ParsedCommand>>();
-
-    if (parsedMaybeCommand) {
-      auto parsedCommand = parsedMaybeCommand.value();
-      return GuiMain::processCommand(app, parsedCommand.command,
-                                     parsedCommand.refinedConfig,
-                                     cliArgParsers);
-    } else {
-      if (app.isInstanceAllowed()) {
-        if (config.firstrun()) {
-          if (QMessageBox::question(
-                  0, QObject::tr("First Run"),
-                  QObject::tr("This is the first launch of the "
-                              "program QNapi. Do you want to "
-                              "configure it now?"),
-                  QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
-            app.showSettings();
-          }
-        }
-
-        if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-          app.setQuitOnLastWindowClosed(true);
-          if (!app.showOpenDialog(config)) return 1;
-        } else {
-          app.setQuitOnLastWindowClosed(false);
-          app.createTrayIcon();
-        }
-        app.exec();
-      }
-      return 0;
-    }
-
-  } else {
-    GuiMain::showArgParserError(parseResult.as<QString>());
+  if (auto error = std::get_if<CliArgParser::ParseError>(&parseResult)) {
+    GuiMain::showArgParserError(error->errorMessage);
     return 1;
   }
+
+  if (auto parsed = std::get_if<CliArgParser::ParsedCommand>(&parseResult)) {
+    return GuiMain::processCommand(app, parsed->command, parsed->refinedConfig,
+                                   cliArgParsers);
+  }
+
+  if (!app.isPrimaryInstance()) return 0;
+
+  if (config.firstrun()) {
+    if (QMessageBox::question(nullptr, QObject::tr("First Run"),
+                              QObject::tr("This is the first launch of the "
+                                          "program QNapi. Do you want to "
+                                          "configure it now?"),
+                              QMessageBox::Yes | QMessageBox::No) ==
+        QMessageBox::Yes) {
+      app.showSettings();
+    }
+  }
+
+  if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+    app.setQuitOnLastWindowClosed(true);
+    if (!app.showOpenDialog(config)) return 1;
+  } else {
+    app.setQuitOnLastWindowClosed(false);
+    app.createTrayIcon();
+  }
+  app.exec();
+  return 0;
 }

@@ -31,17 +31,17 @@ void SubtitleDownloadEngine::setMoviePath(const QString& path) { movie = path; }
 QString SubtitleDownloadEngine::moviePath() { return movie; }
 
 void SubtitleDownloadEngine::clearSubtitlesList() {
-  foreach (SubtitleInfo s, subtitlesList) {
+  for (const SubtitleInfo& s : subtitlesList) {
     if (QFile::exists(s.sourceLocation)) QFile::remove(s.sourceLocation);
   }
   subtitlesList.clear();
 }
 
-Maybe<SubtitleInfo> SubtitleDownloadEngine::resolveById(QUuid id) {
-  foreach (SubtitleInfo s, subtitlesList) {
-    if (s.id == id) return just(s);
+std::optional<SubtitleInfo> SubtitleDownloadEngine::resolveById(QUuid id) {
+  for (const SubtitleInfo& s : subtitlesList) {
+    if (s.id == id) return s;
   }
-  return nothing();
+  return std::nullopt;
 }
 
 void SubtitleDownloadEngine::updateSubtitleInfo(const SubtitleInfo& si) {

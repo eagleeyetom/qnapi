@@ -19,7 +19,7 @@
 
 class QCheckedListWidget : public QListWidget {
  public:
-  QCheckedListWidget(QWidget* parent = 0) : QListWidget(parent) {
+  QCheckedListWidget(QWidget* parent = nullptr) : QListWidget(parent) {
     setMouseTracking(true);
   }
 
@@ -33,7 +33,7 @@ class QCheckedListWidget : public QListWidget {
     return it ? it->checkState() : Qt::Unchecked;
   }
 
-  void selectAll() {
+  void selectAll() override {
     for (int i = 0; i < count(); ++i) {
       item(i)->setCheckState(Qt::Checked);
     }

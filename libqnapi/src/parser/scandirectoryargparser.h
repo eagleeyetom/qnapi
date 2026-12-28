@@ -21,8 +21,8 @@ class ScanDirectoryArgParser : public CliArgParser {
  public:
   ScanDirectoryArgParser();
 
-  virtual QVariant parse(const QStringList& args,
-                         const QNapiConfig& config) const;
+  ParseResult parse(const QStringList& args,
+                    const QNapiConfig& config) const override;
 };
 
 #endif  // SCANDIRECTORIESARGPARSER_H

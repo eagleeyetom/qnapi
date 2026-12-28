@@ -15,7 +15,7 @@ foreach(_ts IN LISTS QNAPI_TS_FILES)
   set(_qm "${QNAPI_QM_DIR}/${_name}.qm")
   add_custom_command(
     OUTPUT "${_qm}"
-    COMMAND ${QT}::lrelease -silent "${_ts}" -qm "${_qm}"
+    COMMAND Qt6::lrelease -silent "${_ts}" -qm "${_qm}"
     DEPENDS "${_ts}"
     COMMENT "Compiling translation ${_name}"
     VERBATIM)
@@ -36,7 +36,7 @@ function(qnapi_embed_translations target)
   set(_cpp "${CMAKE_CURRENT_BINARY_DIR}/qrc_qnapi_translations.cpp")
   add_custom_command(
     OUTPUT "${_cpp}"
-    COMMAND ${QT}::rcc --name qnapi_translations --output "${_cpp}" "${QNAPI_TRANSLATIONS_QRC}"
+    COMMAND Qt6::rcc --name qnapi_translations --output "${_cpp}" "${QNAPI_TRANSLATIONS_QRC}"
     DEPENDS "${QNAPI_TRANSLATIONS_QRC}" ${QNAPI_QM_FILES}
     COMMENT "Embedding translations in ${target}"
     VERBATIM)

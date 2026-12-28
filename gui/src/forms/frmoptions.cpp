@@ -72,7 +72,7 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
 
   QString tlcode;
   ui.cbLangBackup->addItem("None", QVariant(""));
-  foreach (QString lang, SubtitleLanguage("").listLanguages()) {
+  for (const QString &lang : SubtitleLanguage("").listLanguages()) {
     tlcode = SubtitleLanguage(lang).toTwoLetter();
     ui.cbLang->addItem(QIcon(QString(":/languages/%1.png").arg(tlcode)), lang,
                        QVariant(tlcode));
@@ -82,40 +82,44 @@ frmOptions::frmOptions(QWidget *parent, Qt::WindowFlags f)
 
   setAttribute(Qt::WA_QuitOnClose, false);
 
-  connect(ui.le7zPath, SIGNAL(textChanged(const QString &)), this,
-          SLOT(le7zPathChanged()));
-  connect(ui.pb7zPathSelect, SIGNAL(clicked()), this, SLOT(select7zPath()));
-  connect(ui.leTmpPath, SIGNAL(textChanged(const QString &)), this,
-          SLOT(leTmpPathChanged()));
-  connect(ui.pbTmpPathSelect, SIGNAL(clicked()), this, SLOT(selectTmpPath()));
+  connect(ui.le7zPath, &QLineEdit::textChanged, this,
+          &frmOptions::le7zPathChanged);
+  connect(ui.pb7zPathSelect, &QPushButton::clicked, this,
+          &frmOptions::select7zPath);
+  connect(ui.leTmpPath, &QLineEdit::textChanged, this,
+          &frmOptions::leTmpPathChanged);
+  connect(ui.pbTmpPathSelect, &QPushButton::clicked, this,
+          &frmOptions::selectTmpPath);
 
-  connect(ui.twEngines, SIGNAL(itemSelectionChanged()), this,
-          SLOT(twEnginesSelectionChanged()));
-  connect(ui.twEngines, SIGNAL(itemChanged(QTableWidgetItem *)), this,
-          SLOT(twEnginesItemChanged(QTableWidgetItem *)));
+  connect(ui.twEngines, &QTableWidget::itemSelectionChanged, this,
+          &frmOptions::twEnginesSelectionChanged);
+  connect(ui.twEngines, &QTableWidget::itemChanged, this,
+          &frmOptions::twEnginesItemChanged);
 
-  connect(ui.pbMoveUp, SIGNAL(clicked()), this, SLOT(pbMoveUpClicked()));
-  connect(ui.pbMoveDown, SIGNAL(clicked()), this, SLOT(pbMoveDownClicked()));
-  connect(ui.pbEngineConf, SIGNAL(clicked()), this,
-          SLOT(pbEngineConfClicked()));
-  connect(ui.pbEngineInfo, SIGNAL(clicked()), this,
-          SLOT(pbEngineInfoClicked()));
+  connect(ui.pbMoveUp, &QPushButton::clicked, this,
+          &frmOptions::pbMoveUpClicked);
+  connect(ui.pbMoveDown, &QPushButton::clicked, this,
+          &frmOptions::pbMoveDownClicked);
+  connect(ui.pbEngineConf, &QPushButton::clicked, this,
+          &frmOptions::pbEngineConfClicked);
+  connect(ui.pbEngineInfo, &QPushButton::clicked, this,
+          &frmOptions::pbEngineInfoClicked);
 
-  connect(ui.cbSubFormat, SIGNAL(currentIndexChanged(int)), this,
-          SLOT(subFormatChanged(int)));
-  connect(ui.cbEncodingMethod, SIGNAL(currentIndexChanged(int)), this,
-          SLOT(encodingMethodChanged(int)));
-  connect(ui.cbAutoDetectEncoding, SIGNAL(clicked()), this,
-          SLOT(autoDetectEncodingClicked()));
-  connect(ui.cbShowAllEncodings, SIGNAL(clicked()), this,
-          SLOT(showAllEncodingsClicked()));
+  connect(ui.cbSubFormat, &QComboBox::currentIndexChanged, this,
+          &frmOptions::subFormatChanged);
+  connect(ui.cbEncodingMethod, &QComboBox::currentIndexChanged, this,
+          &frmOptions::encodingMethodChanged);
+  connect(ui.cbAutoDetectEncoding, &QCheckBox::clicked, this,
+          &frmOptions::autoDetectEncodingClicked);
+  connect(ui.cbShowAllEncodings, &QCheckBox::clicked, this,
+          &frmOptions::showAllEncodingsClicked);
 
-  connect(ui.pbRestoreDefaults, SIGNAL(clicked()), this,
-          SLOT(restoreDefaults()));
+  connect(ui.pbRestoreDefaults, &QPushButton::clicked, this,
+          &frmOptions::restoreDefaults);
 
   showAllEncodings();
 
-  foreach (QString format, subtitleFormatsRegistry->listFormatNames()) {
+  for (const QString &format : subtitleFormatsRegistry->listFormatNames()) {
     ui.cbSubFormat->addItem(format);
   }
 
@@ -308,20 +312,25 @@ void frmOptions::showAllEncodingsClicked() {
     ui.cbEncFrom->clear();
     ui.cbEncTo->clear();
 
-    QStringList codecs;
-    codecs << "windows-1250"
-           << "windows-1257"
-           << "ISO-8859-2"
-           << "ISO-8859-13"
-           << "ISO-8859-16"
-           << "UTF-8";
-
-    ui.cbEncFrom->addItems(codecs);
-    ui.cbEncTo->addItems(codecs);
+    for (const char *encoding : {"windows-1250", "windows-1257", "ISO-8859-2",
+                                 "ISO-8859-13", "UTF-8"}) {
+      if (!EncodingUtils::isEncodingAvailable(encoding)) continue;
+      ui.cbEncFrom->addItem(encoding);
+      ui.cbEncTo->addItem(encoding);
+    }
   }
 
-  ui.cbEncFrom->setCurrentIndex(ui.cbEncFrom->findText(encFrom));
-  ui.cbEncTo->setCurrentIndex(ui.cbEncTo->findText(encTo));
+  selectEncoding(ui.cbEncFrom, encFrom);
+  selectEncoding(ui.cbEncTo, encTo);
+}
+
+// Keeps a configured encoding that is not on the list, so that opening the
+// options does not change it.
+void frmOptions::selectEncoding(QComboBox *comboBox, const QString &encoding) {
+  if (!encoding.isEmpty() && comboBox->findText(encoding) == -1) {
+    comboBox->addItem(encoding);
+  }
+  comboBox->setCurrentIndex(comboBox->findText(encoding));
 }
 
 void frmOptions::showAllEncodings() {
@@ -419,10 +428,8 @@ void frmOptions::readConfig(const QNapiConfig &config) {
   ui.cbUiLanguage->setCurrentIndex(ui.cbUiLanguage->findData(
       config.generalConfig().uiLanguage(), Qt::UserRole, Qt::MatchStartsWith));
 
-  connect(
-      ui.cbUiLanguage,
-      static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-      [=]() { ui.lbUiLangChangeNotice->setVisible(true); });
+  connect(ui.cbUiLanguage, &QComboBox::currentIndexChanged, this,
+          [this] { ui.lbUiLangChangeNotice->setVisible(true); });
 
   ui.le7zPath->setText(config.generalConfig().p7zipPath());
   ui.leTmpPath->setText(config.generalConfig().tmpPath());
@@ -462,10 +469,8 @@ void frmOptions::readConfig(const QNapiConfig &config) {
       config.postProcessingConfig().encodingChangeMethod());
   ui.cbAutoDetectEncoding->setChecked(
       config.postProcessingConfig().encodingAutoDetectFrom());
-  ui.cbEncFrom->setCurrentIndex(
-      ui.cbEncFrom->findText(config.postProcessingConfig().encodingFrom()));
-  ui.cbEncTo->setCurrentIndex(
-      ui.cbEncTo->findText(config.postProcessingConfig().encodingTo()));
+  selectEncoding(ui.cbEncFrom, config.postProcessingConfig().encodingFrom());
+  selectEncoding(ui.cbEncTo, config.postProcessingConfig().encodingTo());
   ui.cbShowAllEncodings->setChecked(
       config.postProcessingConfig().showAllEncodings());
   ui.cbRemoveLines->setChecked(
@@ -477,7 +482,7 @@ void frmOptions::readConfig(const QNapiConfig &config) {
   ui.cbSubExtension->setCurrentIndex(0);
 
   int formatIdx = 1;
-  foreach (QString format, subtitleFormatsRegistry->listFormatNames()) {
+  for (const QString &format : subtitleFormatsRegistry->listFormatNames()) {
     if (config.postProcessingConfig().subFormat().compare(
             format, Qt::CaseInsensitive) == 0) {
       ui.cbSubFormat->setCurrentIndex(formatIdx);

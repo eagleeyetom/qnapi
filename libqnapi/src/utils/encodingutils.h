@@ -27,6 +27,9 @@ class EncodingUtils {
   QString detectBufferEncoding(const QByteArray& buffer) const;
   QString detectFileEncoding(const QString& filename) const;
 
+  // Unicode and ISO-8859-1 are always available. Others, such as windows-1250,
+  // need Qt with ICU: Linux distributions and Qt for MSVC have it, while the
+  // official Qt for macOS does not.
   static bool isEncodingAvailable(const QString& encoding);
   static QStringList availableEncodings();
 
@@ -35,8 +38,8 @@ class EncodingUtils {
   static QByteArray encode(const QString& text, const QString& encoding);
 
   // conversion as done by QTextStream: a Unicode BOM in the data overrides
-  // the encoding, no BOM is written, unknown encodings fall back to the
-  // locale encoding
+  // the encoding and no BOM is written. Unavailable encodings are treated as
+  // ISO-8859-1, which leaves every byte as it was after decoding and encoding
   static QString decodeText(const QByteArray& data, const QString& encoding);
   static QByteArray encodeText(const QString& text, const QString& encoding);
 

@@ -12,8 +12,6 @@
 **
 *****************************************************************************/
 
-#include "Either.h"
-#include "Maybe.h"
 #include "climain.h"
 #include "libqnapi.h"
 #include "parser/backuplangargparser.h"
@@ -69,23 +67,19 @@ int main(int argc, char **argv) {
 
   const Console c;
 
-  if (parseResult.is<Maybe<CliArgParser::ParsedCommand>>()) {
-    auto parsedMaybeCommand =
-        parseResult.as<Maybe<CliArgParser::ParsedCommand>>();
+  if (auto parsed = std::get_if<CliArgParser::ParsedCommand>(&parseResult)) {
+    return CliMain::processCommand(parsed->command, parsed->refinedConfig,
+                                   cliArgParsers);
+  }
 
-    if (parsedMaybeCommand) {
-      auto parsedCommand = parsedMaybeCommand.value();
-      return CliMain::processCommand(
-          parsedCommand.command, parsedCommand.refinedConfig, cliArgParsers);
-    } else {
-      CliMain::printHeader(c);
-      CliMain::printHelp(c, cliArgParsers);
-      return 0;
-    }
-  } else {
-    CliMain::printHeader(c);
+  CliMain::printHeader(c);
+
+  if (auto error = std::get_if<CliArgParser::ParseError>(&parseResult)) {
     c.printLine(CliMain::tr("Command line argument parsing error:"));
-    c.printLine(parseResult.as<QString>());
+    c.printLine(error->errorMessage);
     return -1;
   }
+
+  CliMain::printHelp(c, cliArgParsers);
+  return 0;
 }

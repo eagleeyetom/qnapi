@@ -16,28 +16,25 @@
 
 namespace CliArgParsersExecutor {
 
-Either<QString, Maybe<CliArgParser::ParsedCommand>> executeParsers(
-    const QList<QSharedPointer<CliArgParser>> &parsers, const QStringList &args,
-    const QNapiConfig &config) {
+Result executeParsers(const QList<QSharedPointer<CliArgParser>> &parsers,
+                      const QStringList &args, const QNapiConfig &config) {
   QNapiConfig refinedConfig = config;
 
-  foreach (auto cliArgParser, parsers) {
-    auto result = cliArgParser->parse(args, refinedConfig);
+  for (const auto &cliArgParser : parsers) {
+    const auto result = cliArgParser->parse(args, refinedConfig);
 
-    if (result.canConvert<CliArgParser::ParseError>()) {
-      return some(result.value<CliArgParser::ParseError>().errorMessage);
-    } else if (result.canConvert<CliArgParser::ParsedCommand>()) {
-      Maybe<CliArgParser::ParsedCommand> maybeParsedCommand =
-          just(result.value<CliArgParser::ParsedCommand>());
-      return some(maybeParsedCommand);
-    } else if (result.canConvert<CliArgParser::ParsedModifier>()) {
-      refinedConfig =
-          result.value<CliArgParser::ParsedModifier>().refinedConfig;
+    if (auto error = std::get_if<CliArgParser::ParseError>(&result)) {
+      return *error;
+    } else if (auto command =
+                   std::get_if<CliArgParser::ParsedCommand>(&result)) {
+      return *command;
+    } else if (auto modifier =
+                   std::get_if<CliArgParser::ParsedModifier>(&result)) {
+      refinedConfig = modifier->refinedConfig;
     }
   }
 
-  Maybe<CliArgParser::ParsedCommand> n = nothing();
-  return some(n);
+  return CliArgParser::NothingParsed{};
 }
 
 QStringList formatHelpLines(const QList<QSharedPointer<CliArgParser>> &parsers,
@@ -46,7 +43,7 @@ QStringList formatHelpLines(const QList<QSharedPointer<CliArgParser>> &parsers,
   QString preSwitchSpace(preSwitchSpaceSize, ' ');
   QStringList helpLines;
 
-  foreach (auto parser, parsers) {
+  for (const auto &parser : parsers) {
     auto maybeHelpInfo = parser->helpInfo();
 
     if (maybeHelpInfo) {

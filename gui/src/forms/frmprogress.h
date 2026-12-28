@@ -16,19 +16,17 @@
 #define __FRMPROGRESS__H__
 
 #include <QMutex>
-
-#include "ui_frmprogress.h"
-
-#include "frmsummary.h"
+#include <QSemaphore>
+#include <optional>
 
 #include "config/qnapiconfig.h"
-
-#include <Maybe.h>
 #include "frmlistsubtitles.h"
+#include "frmsummary.h"
 #include "qnapi.h"
 #include "qnapiopendialog.h"
 #include "qnapithread.h"
 #include "subtitleinfo.h"
+#include "ui_frmprogress.h"
 
 class GetThread : public QNapiThread {
   Q_OBJECT
@@ -45,14 +43,17 @@ class GetThread : public QNapiThread {
 
  private slots:
   void setCriticalMessage(const QString &msg) { criticalMessage = msg; }
-  void subtitlesSelected(int idx);
 
  public:
-  void setSpecificEngine(Maybe<QString> engine) { specificEngine = engine; }
+  void subtitlesSelected(int idx);
+
+  void setSpecificEngine(std::optional<QString> engine) {
+    specificEngine = engine;
+  }
 
   void setConfig(const QNapiConfig &configuration) { config = configuration; }
 
-  void run();
+  void run() override;
 
  private:
   void collectEngineErrors(QNapi &napi);
@@ -60,13 +61,13 @@ class GetThread : public QNapiThread {
  public:
 
   QStringList queue;
-  Maybe<QString> specificEngine;
+  std::optional<QString> specificEngine;
   QList<SubtitleInfo> subStatusList;
   int napiSuccess, napiFail;
   QString criticalMessage;
   QStringList engineErrors;
   QStringList engineNotices;
-  QMutex waitForDlg;
+  QSemaphore subtitlesChosen;
   int selIdx;
   QNapiConfig config;
 };
@@ -75,11 +76,11 @@ class frmProgress : public QWidget {
   Q_OBJECT
 
  public:
-  frmProgress(QWidget *parent = 0, Qt::WindowFlags f = {});
+  frmProgress(QWidget *parent = nullptr, Qt::WindowFlags f = {});
 
-  void clearSpecificEngine() { getThread.setSpecificEngine(nothing()); }
+  void clearSpecificEngine() { getThread.setSpecificEngine(std::nullopt); }
   void setSpecificEngine(QString engine) {
-    getThread.setSpecificEngine(just(engine));
+    getThread.setSpecificEngine(engine);
   }
 
   void setBatchMode(bool value) { batchMode = value; }
@@ -98,9 +99,9 @@ class frmProgress : public QWidget {
   void downloadFinished();
 
  private:
-  void closeEvent(QCloseEvent *event);
-  void dragEnterEvent(QDragEnterEvent *event);
-  void dropEvent(QDropEvent *event);
+  void closeEvent(QCloseEvent *event) override;
+  void dragEnterEvent(QDragEnterEvent *event) override;
+  void dropEvent(QDropEvent *event) override;
 
   Ui::frmProgress ui;
   GetThread getThread;

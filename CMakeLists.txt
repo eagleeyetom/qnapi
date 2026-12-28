@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/libqnapi/src/version.h" _qnapi_version_line
      REGEX "^#define QNAPI_VERSION ")
@@ -22,7 +22,7 @@ project(QNapi VERSION ${QNAPI_VERSION} LANGUAGES CXX)
 
 message(STATUS "QNapi ${QNAPI_DISPLAYABLE_VERSION} (QNAPI_VERSION ${PROJECT_VERSION})")
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -32,33 +32,13 @@ set(CMAKE_AUTORCC ON)
 
 option(QNAPI_BUILD_GUI "Build the qnapi graphical application" ON)
 option(QNAPI_BUILD_CLI "Build the qnapic command-line application" ON)
-set(QNAPI_QT_MAJOR_VERSION "" CACHE STRING
-    "Qt major version to build with (5 or 6); empty prefers Qt 6")
 
 include(CTest)
 include(GNUInstallDirs)
 
-if(NOT QNAPI_QT_MAJOR_VERSION)
-  find_package(Qt6 QUIET COMPONENTS Core)
-  if(Qt6_FOUND)
-    set(QNAPI_QT_MAJOR_VERSION 6)
-  else()
-    set(QNAPI_QT_MAJOR_VERSION 5)
-  endif()
-endif()
-set(QT_VERSION_MAJOR ${QNAPI_QT_MAJOR_VERSION})
-set(QT Qt${QT_VERSION_MAJOR})
-
-if(QT_VERSION_MAJOR EQUAL 5)
-  set(QNAPI_QT_MIN_VERSION 5.15)
-else()
-  set(QNAPI_QT_MIN_VERSION 6.2)
-endif()
+set(QNAPI_QT_MIN_VERSION 6.4)
 
 set(_qt_components Core Network LinguistTools)
-if(QT_VERSION_MAJOR EQUAL 6)
-  list(APPEND _qt_components Core5Compat)
-endif()
 if(BUILD_TESTING)
   list(APPEND _qt_components Test)
 endif()
@@ -68,8 +48,12 @@ if(QNAPI_BUILD_GUI)
     list(APPEND _qt_components Xml)
   endif()
 endif()
-find_package(${QT} ${QNAPI_QT_MIN_VERSION} REQUIRED COMPONENTS ${_qt_components})
-message(STATUS "Building QNapi ${PROJECT_VERSION} with Qt ${${QT}_VERSION}")
+find_package(Qt6 ${QNAPI_QT_MIN_VERSION} REQUIRED COMPONENTS ${_qt_components})
+message(STATUS "Building QNapi ${PROJECT_VERSION} with Qt ${Qt6_VERSION}")
+
+# Code that Qt itself has replaced does not get back in: neither foreach nor the
+# functions deprecated up to the oldest supported Qt.
+add_compile_definitions(QT_NO_FOREACH QT_DISABLE_DEPRECATED_BEFORE=0x060400)
 
 # not for the resource compiler, which builds the generated qnapi.rc
 if(MSVC)

@@ -28,7 +28,7 @@ SubtitleFormatsRegistry::SubtitleFormatsRegistry() {
 
 QStringList SubtitleFormatsRegistry::listFormatNames() const {
   QStringList formatNames;
-  foreach (QString format, formats.keys()) {
+  for (const QString &format : formats.keys()) {
     formatNames << select(format)->formatName();
   }
   return formatNames;
@@ -36,7 +36,8 @@ QStringList SubtitleFormatsRegistry::listFormatNames() const {
 
 QSharedPointer<const SubtitleFormat> SubtitleFormatsRegistry::select(
     const QString &format) const {
-  return formats.value(format.toLower(), QSharedPointer<SubtitleFormat>(0));
+  return formats.value(format.toLower(),
+                       QSharedPointer<SubtitleFormat>(nullptr));
 }
 
 void SubtitleFormatsRegistry::registerFormat(SubtitleFormat *format) {

@@ -42,7 +42,7 @@ void frmSummary::setSummaryList(QList<SubtitleInfo> list) {
   ui.lwSummary->setFocusPolicy(Qt::NoFocus);
 
   int i = 0, goodCount = 0, badCount = 0;
-  foreach (SubtitleInfo s, list) {
+  for (const SubtitleInfo &s : list) {
     bool isGood = s.resolution != SUBTITLE_NONE;
 
     QListWidgetItem *listItem = new QListWidgetItem();

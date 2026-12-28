@@ -25,10 +25,10 @@ class LangArgParser : public CliArgParser {
  public:
   LangArgParser();
 
-  virtual QVariant parse(const QStringList& args,
-                         const QNapiConfig& config) const;
+  ParseResult parse(const QStringList& args,
+                    const QNapiConfig& config) const override;
 
-  virtual Maybe<HelpInfo> helpInfo() const;
+  std::optional<HelpInfo> helpInfo() const override;
 };
 
 #endif  // LANGARGPARSER_H

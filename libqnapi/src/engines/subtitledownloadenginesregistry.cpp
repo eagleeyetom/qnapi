@@ -14,15 +14,13 @@
 
 #include "subtitledownloadenginesregistry.h"
 
+#include <QPair>
+#include <optional>
+
 #include "engines/napiprojektdownloadengine.h"
 #include "engines/napisy24downloadengine.h"
 #include "engines/opensubtitlesdownloadengine.h"
-
 #include "utils/p7zipdecoder.h"
-
-#include <Maybe.h>
-
-#include <QPair>
 
 SubtitleDownloadEnginesRegistry::SubtitleDownloadEnginesRegistry(
     const QString &qnapiDisplayableVersion,
@@ -52,7 +50,7 @@ SubtitleDownloadEngineMetadata SubtitleDownloadEnginesRegistry::engineMetadata(
   if (engineName == Napisy24DownloadEngine::metadata.name())
     return Napisy24DownloadEngine::metadata;
 
-  return SubtitleDownloadEngineMetadata("", "", nothing(), nothing());
+  return SubtitleDownloadEngineMetadata("", "", std::nullopt, std::nullopt);
 }
 
 const char *const *SubtitleDownloadEnginesRegistry::enginePixmapData(
@@ -106,7 +104,7 @@ QList<QSharedPointer<SubtitleDownloadEngine>>
 SubtitleDownloadEnginesRegistry::createEngines(
     const QStringList &engineNames, const QNapiConfig &config) const {
   QList<QSharedPointer<SubtitleDownloadEngine>> engines;
-  foreach (QString engineName, engineNames) {
+  for (const QString &engineName : engineNames) {
     engines << createEngine(engineName, config);
   }
   return engines;
@@ -118,7 +116,7 @@ SubtitleDownloadEnginesRegistry::createEnabledEngines(
   QStringList engineNames;
   typedef QPair<QString, bool> EngineEnableCfg;
 
-  foreach (EngineEnableCfg engineCfg, config.enabledEngines()) {
+  for (const EngineEnableCfg &engineCfg : config.enabledEngines()) {
     if (engineCfg.second) engineNames << engineCfg.first;
   }
 

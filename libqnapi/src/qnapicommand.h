@@ -15,9 +15,8 @@
 #ifndef QNAPICOMMAND_H
 #define QNAPICOMMAND_H
 
-#include <QMetaType>
 #include <QStringList>
-#include <QVariant>
+#include <variant>
 
 namespace QNapiCommand {
 
@@ -46,16 +45,10 @@ struct ShowVersion {};
 
 struct ShowHelpLanguages {};
 
-}  // namespace QNapiCommand
+using Command =
+    std::variant<RunCLIApp, DownloadSubtitles, ScanDirectory, ShowOptions,
+                 ShowHelp, ShowVersion, ShowHelpLanguages>;
 
-Q_DECLARE_METATYPE(QNapiCommand::RunCLIApp)
-Q_DECLARE_METATYPE(QNapiCommand::DownloadSubtitles)
-Q_DECLARE_METATYPE(QNapiCommand::ScanDirectory)
-// not implemented yet
-// Q_DECLARE_METATYPE(QNapiGuiCommand::ConvertSubtitles)
-Q_DECLARE_METATYPE(QNapiCommand::ShowOptions)
-Q_DECLARE_METATYPE(QNapiCommand::ShowHelp)
-Q_DECLARE_METATYPE(QNapiCommand::ShowVersion)
-Q_DECLARE_METATYPE(QNapiCommand::ShowHelpLanguages)
+}  // namespace QNapiCommand
 
 #endif  // QNAPICOMMAND_H

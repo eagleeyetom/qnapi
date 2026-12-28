@@ -3,10 +3,6 @@ name: Build
 on:
   workflow_call:
     inputs:
-      include_qt5:
-        description: Also build the Ubuntu 24.04 / Qt 5.15 job
-        type: boolean
-        default: false
       displayable_version:
         description: Override QNAPI_DISPLAYABLE_VERSION (e.g. 0.3.0-rc1). Empty uses version.h.
         type: string
@@ -38,7 +34,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             cmake ninja-build g++ pkg-config libmediainfo-dev zlib1g-dev file \
             qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
-            libqt6core5compat6-dev qt6-qpa-plugins libgl-dev p7zip-full
+            qt6-qpa-plugins libgl-dev p7zip-full
 
       - name: Configure
         run: |
@@ -49,7 +45,6 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=/usr \
-            -DQNAPI_QT_MAJOR_VERSION=6 \
             $extra
 
       - name: Build
@@ -102,48 +97,6 @@ jobs:
           path: deb/*.deb
           if-no-files-found: error
 
-  linux-qt5:
-    name: Linux (Qt 5, ubuntu-24.04)
-    if: inputs.include_qt5 == true
-    runs-on: ubuntu-24.04
-    env:
-      QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ pkg-config libmediainfo-dev zlib1g-dev file \
-            qtbase5-dev qttools5-dev qttools5-dev-tools 7zip
-
-      - name: Configure
-        run: |
-          extra=
-          if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
-            extra="-DQNAPI_DISPLAYABLE_VERSION=$QNAPI_DISPLAYABLE_VERSION"
-          fi
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DQNAPI_QT_MAJOR_VERSION=5 \
-            $extra
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
-
-      - name: Smoke test
-        run: |
-          build/bin/qnapic --help
-          QT_QPA_PLATFORM=offscreen timeout 5 build/bin/qnapi --help || [ $? -eq 124 ]
-          ver=${QNAPI_DISPLAYABLE_VERSION:-$(sh scripts/version.sh)}
-          build/bin/qnapic --help | grep -E "QNapi ${ver} \\(Qt"
-          build/bin/qnapic --version | grep -E "^QNapi ${ver}$"
-
   macos:
     name: macOS (Qt 6.12)
     runs-on: macos-latest
@@ -156,10 +109,9 @@ jobs:
         if: inputs.displayable_version != ''
         run: sh scripts/release-meta.sh check-tag "$QNAPI_DISPLAYABLE_VERSION"
 
-      - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+      - uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.*'
-          modules: qt5compat
           cache: true
 
       - name: Install tools
@@ -188,14 +140,13 @@ jobs:
         shell: bash
         run: sh scripts/release-meta.sh check-tag "$QNAPI_DISPLAYABLE_VERSION"
 
-      - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+      - uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.*'
           arch: win64_msvc2022_64
           # aqtinstall 3.3.0 does not find Qt 6.11+ for Windows; this is the fix
           # merged upstream (PR 1000), to be dropped after the next release
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b
-          modules: qt5compat
           tools: tools_opensslv3_x64
           cache: true
 
@@ -252,7 +203,7 @@ jobs:
         run: |
           $missing = @('qnapi.exe', 'qnapic.exe', '7za.exe', 'MediaInfo.dll',
                        'libssl-3-x64.dll', 'libcrypto-3-x64.dll', 'Qt6Core.dll',
-                       'Qt6Network.dll', 'Qt6Widgets.dll', 'Qt6Core5Compat.dll',
+                       'Qt6Network.dll', 'Qt6Widgets.dll',
                        'platforms\qwindows.dll', 'tls\qopensslbackend.dll',
                        '7-Zip-License.txt', 'LICENSE') |
             Where-Object { -not (Test-Path "win32\out\$_") }

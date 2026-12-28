@@ -19,14 +19,13 @@
 
 ScanDirectoryArgParser::ScanDirectoryArgParser() {}
 
-QVariant ScanDirectoryArgParser::parse(const QStringList& args,
-                                       const QNapiConfig& config) const {
-  foreach (QString arg, args) {
+CliArgParser::ParseResult ScanDirectoryArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
+  for (const QString& arg : args) {
     if (QFileInfo(arg).isDir()) {
-      return QVariant::fromValue(ParsedCommand{
-          config, QVariant::fromValue(QNapiCommand::ScanDirectory{arg})});
+      return ParsedCommand{config, QNapiCommand::ScanDirectory{arg}};
     }
   }
 
-  return QVariant::fromValue(NothingParsed());
+  return NothingParsed();
 }
