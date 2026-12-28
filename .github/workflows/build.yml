@@ -109,7 +109,7 @@ jobs:
         if: inputs.displayable_version != ''
         run: sh scripts/release-meta.sh check-tag "$QNAPI_DISPLAYABLE_VERSION"
 
-      - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+      - uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.*'
           cache: true
@@ -201,7 +201,7 @@ jobs:
         shell: bash
         run: sh scripts/release-meta.sh check-tag "$QNAPI_DISPLAYABLE_VERSION"
 
-      - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+      - uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.*'
           arch: win64_msvc2022_64
