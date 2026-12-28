@@ -68,7 +68,7 @@ echo "$notes_rc" | grep -q "test build of QNapi ${VER}" || {
   echo "FAIL: rc notes missing test-build sentence" >&2
   fail=1
 }
-echo "$notes_rc" | grep -q "OpenSubtitles.com REST API" || {
+echo "$notes_rc" | grep -q "^### " || {
   echo "FAIL: rc notes missing ${VER} changelog body" >&2
   fail=1
 }

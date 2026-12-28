@@ -16,9 +16,9 @@
 #ifndef __VERSION__H__
 #define __VERSION__H__
 
-#define QNAPI_VERSION "0.3.0"
+#define QNAPI_VERSION "0.3.1"
 #ifndef QNAPI_DISPLAYABLE_VERSION
-#define QNAPI_DISPLAYABLE_VERSION "0.3.0"
+#define QNAPI_DISPLAYABLE_VERSION "0.3.1"
 #endif
 #define QNAPI_URL "https://github.com/MikoWhy91/qnapi"
 
