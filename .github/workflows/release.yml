@@ -122,11 +122,29 @@ jobs:
           path: artifacts
           merge-multiple: false
 
-      # uploaded without a .zip, so it is named after the file
+      # the other packages are uploaded without a .zip and named after the file
       - uses: actions/download-artifact@v8
         with:
           name: QNapi-${{ matrix.tag }}-setup.exe
-          path: artifacts/installer
+          path: artifacts/packages
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}-x86_64.AppImage
+          path: artifacts/packages
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}.dmg
+          path: artifacts/packages
+
+      - id: deb
+        run: echo "name=$(sh scripts/release-meta.sh debian-artifact-name "$TAG")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.deb.outputs.name }}
+          path: artifacts/packages
 
       - name: Assemble artifacts
         run: |

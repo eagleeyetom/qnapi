@@ -80,14 +80,26 @@ jobs:
           fi
           dpkg-buildpackage -us -uc -b
           mkdir deb && mv ../qnapi_*.deb deb/
+          if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
+            # the name that release.yml looks for, without '~'
+            name=$(sh scripts/release-meta.sh debian-artifact-name "$QNAPI_DISPLAYABLE_VERSION")
+            [ -f "deb/$name" ] || mv deb/*.deb "deb/$name"
+          fi
+
+      # archive: false makes GitHub offer the file itself instead of a .zip; the
+      # artifact gets the name of the file
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload_artifacts
+        with:
+          archive: false
+          path: QNapi-*.AppImage
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-linux-x86_64${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
-          path: |
-            QNapi-*.AppImage
-            deb/*.deb
+          archive: false
+          path: deb/*.deb
           if-no-files-found: error
 
   linux-qt5:
@@ -220,7 +232,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-macos${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
+          archive: false
           path: QNapi-*.dmg
           if-no-files-found: error
 
@@ -359,8 +371,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          # downloaded as the .exe itself, not in a .zip; the artifact gets the
-          # name of the file
           archive: false
           path: win32/QNapi-*-setup.exe
           if-no-files-found: error

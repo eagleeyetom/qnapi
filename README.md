@@ -22,10 +22,12 @@ Packages are also built by GitHub Actions for every pull request and every chang
 finishes, the packages are listed under *Artifacts* on its page (signing in to GitHub
 is required):
 
-* `QNapi-<version>-setup.exe` - Windows installer, downloaded directly as an `.exe`
-* `qnapi-windows-x64` - Windows version that runs without installing
-* `qnapi-linux-x86_64` - AppImage and Debian package (Ubuntu 24.04 or newer)
-* `qnapi-macos` - macOS disk image (Apple silicon, macOS 14.4 or newer)
+* `QNapi-<version>-setup.exe` - Windows installer
+* `qnapi_<version>_amd64.deb` - Debian package (Ubuntu 24.04 or newer)
+* `QNapi-<version>-x86_64.AppImage` - for other Linux systems (as new as Ubuntu 24.04)
+* `QNapi-<version>.dmg` - macOS disk image (Apple silicon, macOS 14.4 or newer)
+* `qnapi-windows-x64` - Windows version that runs without installing (the only
+  one that comes as a `.zip`)
 
 The macOS app is not notarized by Apple, so macOS blocks it the first time. Try to open
 it once, then allow it in *System Settings > Privacy & Security > Open Anyway*.
