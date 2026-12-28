@@ -17,6 +17,24 @@ and copyright notices.
 Binary packages of this fork are published at https://github.com/MikoWhy91/qnapi/releases.
 Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+Packages are also built by GitHub Actions for every pull request and every change on
+`master`. To build them on demand, open *Actions > CI > Run workflow*. When the run
+finishes, the packages are listed under *Artifacts* on its page (signing in to GitHub
+is required):
+
+* `QNapi-<version>-setup.exe` - Windows installer
+* `qnapi_<version>_amd64.deb` - Debian package (Ubuntu 24.04 or newer)
+* `QNapi-<version>-x86_64.AppImage` - for other Linux systems (as new as Ubuntu 24.04)
+* `QNapi-<version>.dmg` - macOS disk image (Apple silicon, macOS 14.4 or newer)
+* `qnapi-windows-x64` - Windows version that runs without installing (the only
+  one that comes as a `.zip`)
+
+The macOS app is not notarized by Apple, so macOS blocks it the first time. Try to open
+it once, then allow it in *System Settings > Privacy & Security > Open Anyway*.
+
+These runs do not publish anything. A GitHub Release is created only when a version
+tag such as `0.3.0` or `0.3.0-rc1` is pushed.
+
 ## Reporting issues
 
 Please report bugs and feature requests at https://github.com/MikoWhy91/qnapi/issues

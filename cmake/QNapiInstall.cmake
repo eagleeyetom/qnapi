@@ -142,6 +142,9 @@ if(APPLE AND QNAPI_BUILD_GUI)
        INPUT "${PROJECT_BINARY_DIR}/appdmg.json.in")
   add_custom_target(macdeploy
     COMMAND "${MACDEPLOYQT_EXECUTABLE}" "$<TARGET_BUNDLE_DIR:qnapi>"
+    # macOS on Apple silicon refuses code without a valid signature, and
+    # deploying Qt changes the files that were signed when linking
+    COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:qnapi>"
     DEPENDS qnapi
     COMMENT "Deploying Qt into QNapi.app"
     VERBATIM)

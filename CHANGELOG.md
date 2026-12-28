@@ -19,6 +19,11 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
   turned off in the General options tab (`qnapi/language_tag`). Directory scan
   recognizes such files in the preferred language.
 
+### Changed
+
+- The Windows and macOS packages use Qt 6.12, which needs macOS 14.4 or newer.
+  The Linux packages are built on Ubuntu 24.04, as GitHub is retiring 22.04.
+
 ### Fixed
 
 - Subtitles list, converter, options and About window are readable with a dark
@@ -27,6 +32,8 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 - Memory corruption at every start on Windows: the code creating the
   single-instance channel used the class layout of the Linux/macOS version. The
   program often crashed on exit, e.g. with `--version`.
+- The macOS app is signed again (ad hoc) after the Qt libraries are copied into
+  it, as Apple silicon Macs refuse programs without a valid signature.
 
 ## [0.3.0] - 2026-10-08
 

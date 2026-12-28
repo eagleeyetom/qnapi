@@ -20,12 +20,13 @@ permissions:
 
 jobs:
   linux:
-    name: Linux (Qt 6, ubuntu-22.04)
-    runs-on: ubuntu-22.04
+    name: Linux (Qt 6, ubuntu-24.04)
+    # not ubuntu-latest: the packages only run on systems at least this new
+    runs-on: ubuntu-24.04
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -73,20 +74,32 @@ jobs:
 
       - name: Build Debian package
         run: |
-          sudo apt-get install -y --no-install-recommends debhelper dpkg-dev fakeroot
+          sudo apt-get install -y --no-install-recommends build-essential debhelper fakeroot
           if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
             sh scripts/release-meta.sh prepare-debian-changelog "$QNAPI_DISPLAYABLE_VERSION"
           fi
           dpkg-buildpackage -us -uc -b
           mkdir deb && mv ../qnapi_*.deb deb/
+          if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
+            # the name that release.yml looks for, without '~'
+            name=$(sh scripts/release-meta.sh debian-artifact-name "$QNAPI_DISPLAYABLE_VERSION")
+            [ -f "deb/$name" ] || mv deb/*.deb "deb/$name"
+          fi
 
-      - uses: actions/upload-artifact@v4
+      # archive: false makes GitHub offer the file itself instead of a .zip; the
+      # artifact gets the name of the file
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-linux-x86_64${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
-          path: |
-            QNapi-*.AppImage
-            deb/*.deb
+          archive: false
+          path: QNapi-*.AppImage
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload_artifacts
+        with:
+          archive: false
+          path: deb/*.deb
           if-no-files-found: error
 
   linux-qt5:
@@ -96,7 +109,7 @@ jobs:
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
@@ -132,12 +145,12 @@ jobs:
           build/bin/qnapic --version | grep -E "^QNapi ${ver}$"
 
   macos:
-    name: macOS (Qt 6.8)
-    runs-on: macos-14
+    name: macOS (Qt 6.12)
+    runs-on: macos-latest
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -145,7 +158,7 @@ jobs:
 
       - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
         with:
-          version: '6.8.*'
+          version: '6.12.*'
           modules: qt5compat
           cache: true
 
@@ -161,7 +174,10 @@ jobs:
           if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
             extra="-DQNAPI_DISPLAYABLE_VERSION=$QNAPI_DISPLAYABLE_VERSION"
           fi
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" $extra
+          # the oldest macOS that Qt 6.12 supports; without a target the app would
+          # require the macOS version of the runner
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.4 $extra
 
       - name: Build
         run: cmake --build build
@@ -187,20 +203,46 @@ jobs:
           }
           mv build/QNapi.dmg "QNapi-$(sh scripts/version.sh).dmg"
 
-      - uses: actions/upload-artifact@v4
+      - name: Check the app in the disk image on Apple silicon
+        run: |
+          mkdir mnt
+          hdiutil attach -nobrowse -readonly -mountpoint mnt QNapi-*.dmg
+          cp -R mnt/QNapi.app "$RUNNER_TEMP/"
+          hdiutil detach mnt
+          app="$RUNNER_TEMP/QNapi.app"
+          bad=0; n=0
+          while IFS= read -r f; do
+            archs=$(lipo -archs "$f" 2>/dev/null) || continue
+            n=$((n + 1))
+            echo "${f#"$app"/}: $archs"
+            case " $archs " in *" arm64 "*) ;; *) bad=1; echo "::error::no arm64 code in ${f#"$app"/}" ;; esac
+          done < <(find "$app" -type f)
+          [ "$n" -gt 0 ] && [ "$bad" -eq 0 ]
+          codesign --verify --deep --strict --verbose=2 "$app"
+          "$app/Contents/Resources/7za" i > /dev/null
+          # perl stands in for timeout, which macOS does not have
+          ver=$(perl -e 'alarm 30; exec @ARGV' "$app/Contents/MacOS/QNapi" --version)
+          # without arguments the app has to keep running
+          "$app/Contents/MacOS/QNapi" & pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"; wait "$pid" || true
+          echo "::notice title=macOS app::$n binaries, all with arm64. QNapi: $(lipo -archs "$app/Contents/MacOS/QNapi"), 7za: $(lipo -archs "$app/Contents/Resources/7za"), libmediainfo: $(lipo -archs "$app/Contents/MacOS/libmediainfo.0.dylib"). Signature valid. Starts on $(uname -m), macOS $(sw_vers -productVersion): $ver"
+
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-macos${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
+          archive: false
           path: QNapi-*.dmg
           if-no-files-found: error
 
   windows:
-    name: Windows (Qt 6.8, MSVC)
-    runs-on: windows-2022
+    name: Windows (Qt 6.12, MSVC)
+    runs-on: windows-latest
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -209,13 +251,27 @@ jobs:
 
       - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
         with:
-          version: '6.8.*'
+          version: '6.12.*'
           arch: win64_msvc2022_64
+          # aqtinstall 3.3.0 does not find Qt 6.11+ for Windows; this is the fix
+          # merged upstream (PR 1000), to be dropped after the next release
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b
           modules: qt5compat
           tools: tools_opensslv3_x64
           cache: true
 
-      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - name: Set up the MSVC environment
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio with the C++ tools not found" }
+          # pass on every variable that vcvars64.bat sets or changes
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            $name, $value = $_ -split '=', 2
+            if ($name -and [Environment]::GetEnvironmentVariable($name) -cne $value) { "$name=$value" }
+          } | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (-not (Select-String -Path $env:GITHUB_ENV -Pattern '^VCToolsInstallDir=' -Quiet)) { throw "vcvars64.bat failed" }
 
       - name: Fetch 7-Zip and MediaInfo
         shell: bash
@@ -291,16 +347,30 @@ jobs:
           makensis /DAPPVER=$version win32\QNapi-setup.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
-      - uses: actions/upload-artifact@v4
+      - name: Check the installer
+        shell: pwsh
+        run: |
+          $setup = @(Get-Item win32\QNapi-*-setup.exe)
+          if ($setup.Count -ne 1) { throw "expected one installer, found $($setup.Count)" }
+          # /D must come last and must not be quoted
+          $dir = "$env:RUNNER_TEMP\QNapi"
+          $p = Start-Process $setup[0].FullName -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
+          $ver = (& "$dir\qnapic.exe" --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $ver -notlike "QNapi *") { throw "installed qnapic --version failed: $ver" }
+          if (-not (Test-Path "$dir\qnapi.exe")) { throw "qnapi.exe was not installed" }
+          Write-Host "::notice title=Windows installer::$($setup[0].Name) installs $ver"
+
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
           name: qnapi-windows-x64${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
           path: win32/out/
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.upload_artifacts
         with:
-          name: qnapi-windows-x64-installer${{ inputs.displayable_version != '' && format('-{0}', inputs.displayable_version) || '' }}
+          archive: false
           path: win32/QNapi-*-setup.exe
           if-no-files-found: error

@@ -8,6 +8,7 @@
 #include <QSslSocket>
 #include <QTemporaryDir>
 #include <QTcpServer>
+#include <QTcpSocket>
 #include <QtTest>
 
 #include "engines/opensubtitlesdownloadengine.h"
@@ -411,7 +412,33 @@ class TestOpenSubtitles : public QObject {
     auto e = engine();
     e->setApiBaseUrl(QString("http://127.0.0.1:%1/api/v1").arg(unusedPort));
     QVERIFY(!e->lookForSubtitles("pl"));
-    QVERIFY(e->lastError().startsWith("OpenSubtitles: network error: "));
+#ifdef Q_OS_MACOS
+    // Qt does not notice there that the connection was refused (compare
+    // QTBUG-91619), so the request ends with the engine's own timeout
+    if (e->lastError().startsWith("OpenSubtitles did not respond in time")) {
+      return;
+    }
+#endif
+    QVERIFY2(e->lastError().startsWith("OpenSubtitles: network error: "),
+             qPrintable(e->lastError()));
+  }
+
+  void connectionClosedWithoutAnswer() {
+    QTcpServer server;
+    connect(&server, &QTcpServer::newConnection, &server, [&server]() {
+      while (QTcpSocket* socket = server.nextPendingConnection()) {
+        connect(socket, &QTcpSocket::disconnected, socket,
+                &QObject::deleteLater);
+        connect(socket, &QTcpSocket::readyRead, socket, &QTcpSocket::close);
+      }
+    });
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    auto e = engine();
+    e->setApiBaseUrl(
+        QString("http://127.0.0.1:%1/api/v1").arg(server.serverPort()));
+    QVERIFY(!e->lookForSubtitles("pl"));
+    QVERIFY2(e->lastError().startsWith("OpenSubtitles: network error: "),
+             qPrintable(e->lastError()));
   }
 };
 

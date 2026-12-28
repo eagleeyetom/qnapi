@@ -5,16 +5,13 @@ on:
     # GitHub tag filters are globs, not regexes. [0-9]* matches 0.3.0 and 0.3.0-rc1.
     tags:
       - '[0-9]*.[0-9]*.[0-9]*'
+  # ci.yml already builds the packages of every pull request, so this dry run
+  # is only for changes to the release process itself
   pull_request:
     paths:
-      - '.github/workflows/**'
-      - 'CHANGELOG.md'
-      - 'libqnapi/src/version.h'
-      - 'scripts/**'
-      - 'CMakeLists.txt'
-      - 'debian/**'
-      - 'win32/**'
-      - 'macx/**'
+      - '.github/workflows/release.yml'
+      - 'scripts/release-meta*'
+      - 'scripts/make_src_tarball.sh'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -36,12 +33,12 @@ permissions:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     outputs:
       tags: ${{ steps.plan.outputs.tags }}
       dry_run: ${{ steps.plan.outputs.dry_run }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: plan
         env:
@@ -72,7 +69,8 @@ jobs:
               tags="${VER}-rc1 ${VER}"
             fi
           else
-            tags="${VER}-rc1 ${VER}"
+            # one tag is enough here and saves scarce macOS runners
+            tags="${VER}-rc1"
             dry_run=true
           fi
           json=$(printf '%s\n' $tags | jq -R . | jq -s -c .)
@@ -102,7 +100,7 @@ jobs:
   assemble:
     name: Assemble ${{ matrix.tag }}
     needs: [plan, build]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -110,7 +108,7 @@ jobs:
     env:
       TAG: ${{ matrix.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check tag matches QNAPI_VERSION
         run: sh scripts/release-meta.sh check-tag "$TAG"
@@ -118,11 +116,35 @@ jobs:
       - name: Install zip
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: '*-${{ matrix.tag }}'
           path: artifacts
           merge-multiple: false
+
+      # the other packages are uploaded without a .zip and named after the file
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}-setup.exe
+          path: artifacts/packages
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}-x86_64.AppImage
+          path: artifacts/packages
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: QNapi-${{ matrix.tag }}.dmg
+          path: artifacts/packages
+
+      - id: deb
+        run: echo "name=$(sh scripts/release-meta.sh debian-artifact-name "$TAG")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.deb.outputs.name }}
+          path: artifacts/packages
 
       - name: Assemble artifacts
         run: |
@@ -164,7 +186,7 @@ jobs:
           cat dist/SHA256SUMS
           sh scripts/release-meta.sh check-artifacts dist "$TAG"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: qnapi-release-${{ matrix.tag }}
           path: dist/*
@@ -174,7 +196,7 @@ jobs:
     name: Publish ${{ matrix.tag }}
     if: needs.plan.outputs.dry_run != 'true'
     needs: [plan, assemble]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         tag: ${{ fromJSON(needs.plan.outputs.tags) }}
@@ -184,9 +206,9 @@ jobs:
       TAG: ${{ matrix.tag }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: qnapi-release-${{ matrix.tag }}
           path: dist
