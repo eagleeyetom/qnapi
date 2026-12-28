@@ -17,12 +17,11 @@
 
 ShowOptionsArgParser::ShowOptionsArgParser() {}
 
-QVariant ShowOptionsArgParser::parse(const QStringList& args,
-                                     const QNapiConfig& config) const {
+CliArgParser::ParseResult ShowOptionsArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-o") || args.contains("--options")) {
-    return QVariant::fromValue(ParsedCommand{
-        config, QVariant::fromValue(QNapiCommand::ShowOptions())});
+    return ParsedCommand{config, QNapiCommand::ShowOptions()};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }

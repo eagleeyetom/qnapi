@@ -35,7 +35,7 @@ QString SubtitleConverter::detectFormat(const QString &subtitleFile) const {
 
 QString SubtitleConverter::detectFormat(
     const QStringList &subtitleLines) const {
-  foreach (QString format, subtitleFormatsRegistry->listFormatNames()) {
+  for (const QString &format : subtitleFormatsRegistry->listFormatNames()) {
     if (subtitleFormatsRegistry->select(format)->detect(subtitleLines)) {
       return format;
     }
@@ -57,11 +57,12 @@ bool SubtitleConverter::convertSubtitles(QString subtitleFile,
                                          QString targetFormatName,
                                          QString targetFileName,
                                          QString movieFile) const {
-  return convertSubtitles(
-      subtitleFile, targetFormatName, targetFileName, [&]() -> double {
-        const Maybe<MovieInfo> mmi = movieInfoProvider->getMovieInfo(movieFile);
-        return mmi ? mmi.value().frameRate() : 0.0;
-      });
+  return convertSubtitles(subtitleFile, targetFormatName, targetFileName,
+                          [&]() -> double {
+                            const std::optional<MovieInfo> mmi =
+                                movieInfoProvider->getMovieInfo(movieFile);
+                            return mmi ? mmi.value().frameRate() : 0.0;
+                          });
 }
 
 bool SubtitleConverter::convertSubtitles(QString subtitleFile,
@@ -200,7 +201,7 @@ bool SubtitleConverter::writeFile(const QString &filename, QString encoding,
   QFile outputFile(filename);
   if (outputFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
     QString content;
-    foreach (QString line, lines) {
+    for (const QString &line : lines) {
       content += line + "\n";
     }
     outputFile.write(EncodingUtils::encodeText(content, encoding));

@@ -17,18 +17,18 @@
 
 QuietBatchArgParser::QuietBatchArgParser() {}
 
-QVariant QuietBatchArgParser::parse(const QStringList& args,
-                                    const QNapiConfig& config) const {
+CliArgParser::ParseResult QuietBatchArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-q") || args.contains("--quiet")) {
-    return QVariant::fromValue(ParsedModifier{
-        config.setGeneralConfig(config.generalConfig().setQuietBatch(true))});
+    return ParsedModifier{
+        config.setGeneralConfig(config.generalConfig().setQuietBatch(true))};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> QuietBatchArgParser::helpInfo() const {
-  return just(
-      HelpInfo{"-q", "--quiet", "",
-               tr("Download subtitles silently without showing any messages")});
+std::optional<CliArgParser::HelpInfo> QuietBatchArgParser::helpInfo() const {
+  return HelpInfo{
+      "-q", "--quiet", "",
+      tr("Download subtitles silently without showing any messages")};
 }

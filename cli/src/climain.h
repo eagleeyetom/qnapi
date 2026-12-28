@@ -31,7 +31,8 @@ void printHeader(const Console &c);
 void printHelp(const Console &c,
                const QList<QSharedPointer<CliArgParser>> &cliArgParsers);
 void printHelpLanguages(const Console &c, const QNapiConfig &config);
-int processCommand(QVariant cliCommand, const QNapiConfig &config,
+int processCommand(const QNapiCommand::Command &cliCommand,
+                   const QNapiConfig &config,
                    const QList<QSharedPointer<CliArgParser>> &cliArgParsers);
 void sigHandler(int sig);
 void regSignal();

@@ -27,7 +27,7 @@ QRegularExpression lineRegExp() {
 }  // namespace
 
 bool TMPlayerSubtitleFormat::detect(const QStringList &lines) const {
-  foreach (QString line, lines) {
+  for (const QString &line : lines) {
     if (!line.trimmed().isEmpty()) {
       return lineRegExp().match(line).hasMatch();
     }
@@ -40,7 +40,7 @@ SubFile TMPlayerSubtitleFormat::decode(const QStringList &lines) const {
   SubFile sf;
   const QRegularExpression re = lineRegExp();
 
-  foreach (QString line, lines) {
+  for (const QString &line : lines) {
     if (!line.trimmed().isEmpty()) {
       QRegularExpressionMatch r = re.match(line);
       if (r.hasMatch()) {
@@ -72,7 +72,7 @@ SubFile TMPlayerSubtitleFormat::decode(const QStringList &lines) const {
 
 QStringList TMPlayerSubtitleFormat::encode(const SubFile &subFile) const {
   QStringList lines;
-  foreach (const SubEntry &entry, subFile.entries) {
+  for (const SubEntry &entry : subFile.entries) {
     lines.append(encodeEntry(entry));
   }
   return lines;
@@ -80,7 +80,7 @@ QStringList TMPlayerSubtitleFormat::encode(const SubFile &subFile) const {
 
 QString TMPlayerSubtitleFormat::encodeEntry(const SubEntry &entry) const {
   QString tokensBuff;
-  foreach (const SubToken &token, entry.tokens) {
+  for (const SubToken &token : entry.tokens) {
     tokensBuff += encodeToken(token);
   }
   long ss = entry.frameStart / 1000;

@@ -54,14 +54,9 @@ set_target_properties(libqnapi PROPERTIES OUTPUT_NAME qnapi)
 target_compile_definitions(libqnapi PUBLIC
     "QNAPI_DISPLAYABLE_VERSION=\"${QNAPI_DISPLAYABLE_VERSION}\"")
 
-target_include_directories(libqnapi PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${PROJECT_SOURCE_DIR}/deps/qt-maybe")
+target_include_directories(libqnapi PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
-target_link_libraries(libqnapi PUBLIC Qt::Core Qt::Network)
-if(QT_VERSION_MAJOR EQUAL 6)
-  target_link_libraries(libqnapi PUBLIC Qt::Core5Compat)
-endif()
+target_link_libraries(libqnapi PUBLIC Qt6::Core Qt6::Network)
 
 # Linux links libmediainfo directly; Windows and macOS load the MediaInfo
 # library at runtime through MediaInfoDLL.h.

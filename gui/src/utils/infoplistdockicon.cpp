@@ -31,7 +31,8 @@ bool InfoPlistDockIcon::readShowDockIcon() {
   QFile plistFile(infoPlistPath);
 
   QDomDocument doc;
-  if (!doc.setContent(&plistFile)) return show_default;
+  if (!plistFile.open(QIODevice::ReadOnly) || !doc.setContent(&plistFile))
+    return show_default;
 
   if (!doc.hasChildNodes()) return show_default;
 
@@ -89,7 +90,9 @@ void InfoPlistDockIcon::setShowDockIcon(bool show) {
   QFile plistFile(infoPlistPath);
 
   QDomDocument doc;
-  if (!doc.setContent(&plistFile) || !doc.hasChildNodes()) return;
+  if (!plistFile.open(QIODevice::ReadOnly) || !doc.setContent(&plistFile) ||
+      !doc.hasChildNodes())
+    return;
 
   QDomNodeList nodes = doc.childNodes();
 

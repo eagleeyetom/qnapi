@@ -33,7 +33,7 @@ class ScanFilesThread : public QNapiThread {
   Q_OBJECT
  public:
   ScanFilesThread();
-  void run();
+  void run() override;
   void setSearchPath(const QString &path) { searchPath = path; }
   void setFilters(const QString &filters) { scanFilters = filters.split(" "); }
   void setSkipFilters(const QString &filters) {
@@ -64,8 +64,8 @@ class frmScan : public QDialog {
   Q_OBJECT
 
  public:
-  frmScan(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmScan();
+  frmScan(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmScan() override;
 
   void setInitDir(const QString &dir);
 
@@ -73,11 +73,11 @@ class frmScan : public QDialog {
 
  public slots:
 
-  void accept();
+  void accept() override;
 
  private:
-  void closeEvent(QCloseEvent *event);
-  void keyPressEvent(QKeyEvent *event);
+  void closeEvent(QCloseEvent *event) override;
+  void keyPressEvent(QKeyEvent *event) override;
 
   Ui::frmScan ui;
   const ScanConfig scanConfig;

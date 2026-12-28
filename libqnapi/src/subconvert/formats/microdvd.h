@@ -20,15 +20,15 @@
 
 class MicroDVDSubtitleFormat : public SubtitleFormat {
  public:
-  virtual ~MicroDVDSubtitleFormat() {}
+  ~MicroDVDSubtitleFormat() override {}
 
-  bool isTimeBased() const { return false; }
-  QString formatName() const { return "mDVD"; }
-  QString defaultExtension() const { return "sub"; }
+  bool isTimeBased() const override { return false; }
+  QString formatName() const override { return "mDVD"; }
+  QString defaultExtension() const override { return "sub"; }
 
-  bool detect(const QStringList &lines) const;
-  SubFile decode(const QStringList &lines) const;
-  QStringList encode(const SubFile &subFile) const;
+  bool detect(const QStringList &lines) const override;
+  SubFile decode(const QStringList &lines) const override;
+  QStringList encode(const SubFile &subFile) const override;
 
  private:
   QString encodeEntry(const SubEntry &entry) const;

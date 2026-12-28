@@ -18,6 +18,17 @@ const QByteArray polishIso88592 =
 const QByteArray utf8Bom = "\xef\xbb\xbf";
 }  // namespace
 
+// Only the official Qt for macOS lacks ICU. Elsewhere the legacy encodings are
+// required, so that a build without them does not go unnoticed.
+#ifdef Q_OS_MACOS
+#define NEEDS_LEGACY_ENCODINGS()                           \
+  if (!EncodingUtils::isEncodingAvailable("windows-1250")) \
+  QSKIP("Qt was built without ICU")
+#else
+#define NEEDS_LEGACY_ENCODINGS() \
+  QVERIFY(EncodingUtils::isEncodingAvailable("windows-1250"))
+#endif
+
 class TestEncoding : public QObject {
   Q_OBJECT
 
@@ -60,10 +71,14 @@ class TestEncoding : public QObject {
   void detectBufferEncoding() {
     QFETCH(QByteArray, buffer);
     QFETCH(QString, encoding);
+    if (encoding != "UTF-8") {
+      NEEDS_LEGACY_ENCODINGS();
+    }
     QCOMPARE(EncodingUtils().detectBufferEncoding(buffer), encoding);
   }
 
   void detectFileEncoding() {
+    NEEDS_LEGACY_ENCODINGS();
     QString path = tmp.filePath("detect.txt");
     QVERIFY(writeFile(path, polishCp1250));
     QCOMPARE(EncodingUtils().detectFileEncoding(path), QString("windows-1250"));
@@ -79,13 +94,39 @@ class TestEncoding : public QObject {
 
   void availableEncodings() {
     const QStringList encodings = EncodingUtils::availableEncodings();
-    for (const char* e : {"UTF-8", "windows-1250", "ISO-8859-2", "windows-1257",
-                          "ISO-8859-13", "ISO-8859-16"}) {
+    for (const QString& e : encodings) {
+      QVERIFY2(EncodingUtils::isEncodingAvailable(e), qPrintable(e));
+    }
+    for (const char* e : {"UTF-8", "UTF-16", "ISO-8859-1"}) {
       QVERIFY2(encodings.contains(e), e);
-      QVERIFY(EncodingUtils::isEncodingAvailable(e));
     }
     QVERIFY(!EncodingUtils::isEncodingAvailable("no-such-encoding"));
     QVERIFY(!EncodingUtils::isEncodingAvailable(""));
+  }
+
+  void legacyEncodingsAreAvailable() {
+    NEEDS_LEGACY_ENCODINGS();
+    const QStringList encodings = EncodingUtils::availableEncodings();
+    for (const char* e :
+         {"windows-1250", "ISO-8859-2", "windows-1257", "ISO-8859-13"}) {
+      QVERIFY2(encodings.contains(e), e);
+    }
+  }
+
+  void unavailableEncodingKeepsBytes() {
+    // so that a conversion between subtitle formats does no damage
+    const QString text = EncodingUtils::decodeText(polishCp1250, "none");
+    QCOMPARE(EncodingUtils::encodeText(text, "none"), polishCp1250);
+    QCOMPARE(EncodingUtils::decode(polishCp1250, "none"), QString());
+    QCOMPARE(EncodingUtils::encode(polish, "none"), QByteArray());
+  }
+
+  void missingCharactersBecomeQuestionMarks() {
+    const QString text = QString::fromUtf8("\u266a \U0001F600 \u00e9");
+    QCOMPARE(EncodingUtils::encode(text, "ISO-8859-1"), QByteArray("? ? \xe9"));
+    NEEDS_LEGACY_ENCODINGS();
+    QCOMPARE(EncodingUtils::encode(text, "windows-1250"),
+             QByteArray("? ? \xe9"));
   }
 
   void decodeAndEncode_data() {
@@ -99,6 +140,9 @@ class TestEncoding : public QObject {
   void decodeAndEncode() {
     QFETCH(QString, encoding);
     QFETCH(QByteArray, bytes);
+    if (encoding != "UTF-8") {
+      NEEDS_LEGACY_ENCODINGS();
+    }
     QCOMPARE(EncodingUtils::decode(bytes, encoding), polish);
     QCOMPARE(EncodingUtils::encode(polish, encoding), bytes);
     QCOMPARE(EncodingUtils::decodeText(bytes, encoding), polish);
@@ -142,6 +186,9 @@ class TestEncoding : public QObject {
     QFETCH(QString, from);
     QFETCH(QString, to);
     QFETCH(QByteArray, expected);
+    if (from != "UTF-8" || to != "UTF-8") {
+      NEEDS_LEGACY_ENCODINGS();
+    }
     QCOMPARE(postProcess(input, ppConfig(ECM_CHANGE, from, false, to)),
              expected);
   }
@@ -155,6 +202,7 @@ class TestEncoding : public QObject {
   }
 
   void autoDetectedEncodingIsUsed() {
+    NEEDS_LEGACY_ENCODINGS();
     // the configured source encoding is only a fallback
     QCOMPARE(postProcess(polishCp1250,
                          ppConfig(ECM_CHANGE, "ISO-8859-2", true, "UTF-8")),
@@ -188,6 +236,9 @@ class TestEncoding : public QObject {
     QFETCH(bool, autoDetect);
     QFETCH(QString, to);
     QFETCH(QByteArray, expected);
+    if (to != "UTF-8") {
+      NEEDS_LEGACY_ENCODINGS();
+    }
     QCOMPARE(postProcess(utf8Bom + polishUtf8,
                          ppConfig(ECM_CHANGE, from, autoDetect, to)),
              expected);
@@ -205,6 +256,7 @@ class TestEncoding : public QObject {
   }
 
   void replaceDiacriticsInFile() {
+    NEEDS_LEGACY_ENCODINGS();
     QCOMPARE(postProcess(polishCp1250,
                          ppConfig(ECM_REPLACE_DIACRITICS, "", false, "")),
              QByteArray("Zazolc gesla jazn"));

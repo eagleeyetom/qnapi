@@ -33,13 +33,8 @@ set(QNAPI_GUI_SOURCES
     src/forms/subdatawidget.h
     src/forms/subtitleitemdelegate.cpp
     src/forms/subtitleitemdelegate.h
-    src/qcumber/qcumber.h
-    src/qcumber/qmanagedrequest.cpp
-    src/qcumber/qmanagedrequest.h
-    src/qcumber/qmanagedsocket.cpp
-    src/qcumber/qmanagedsocket.h
-    src/qcumber/qsingleapplication.cpp
-    src/qcumber/qsingleapplication.h
+    src/utils/singleinstance.cpp
+    src/utils/singleinstance.h
     ui/frmabout.ui
     ui/frmconvert.ui
     ui/frmlistsubtitles.ui
@@ -55,14 +50,7 @@ set(QNAPI_GUI_SOURCES
 )
 
 if(WIN32)
-  list(APPEND QNAPI_GUI_SOURCES
-      src/qcumber/qinterprocesschannel_win32.cpp
-      src/qcumber/qinterprocesschannel_win32.h
-      "${QNAPI_RC_FILE}")
-else()
-  list(APPEND QNAPI_GUI_SOURCES
-      src/qcumber/qinterprocesschannel.cpp
-      src/qcumber/qinterprocesschannel.h)
+  list(APPEND QNAPI_GUI_SOURCES "${QNAPI_RC_FILE}")
 endif()
 
 if(APPLE)
@@ -88,11 +76,11 @@ add_executable(qnapi WIN32 MACOSX_BUNDLE ${QNAPI_GUI_SOURCES})
 target_include_directories(qnapi PRIVATE src)
 set_target_properties(qnapi PROPERTIES
     AUTOUIC_SEARCH_PATHS "ui;ui/napiprojekt;ui/napisy24;ui/opensubtitles")
-target_link_libraries(qnapi PRIVATE libqnapi Qt::Widgets Qt::Network)
+target_link_libraries(qnapi PRIVATE libqnapi Qt6::Widgets Qt6::Network)
 qnapi_embed_translations(qnapi)
 
 if(APPLE)
-  target_link_libraries(qnapi PRIVATE Qt::Xml)
+  target_link_libraries(qnapi PRIVATE Qt6::Xml)
   set_target_properties(qnapi PROPERTIES
       OUTPUT_NAME QNapi
       MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/macx/Info.plist"

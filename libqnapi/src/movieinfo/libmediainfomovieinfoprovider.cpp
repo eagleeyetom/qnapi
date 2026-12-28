@@ -33,7 +33,7 @@
 #endif
 using namespace MediaInfoNameSpace;
 
-const Maybe<MovieInfo> LibmediainfoMovieInfoProvider::getMovieInfo(
+const std::optional<MovieInfo> LibmediainfoMovieInfoProvider::getMovieInfo(
     const QString& moviePath) const {
   MediaInfo mi;
   mi.Option(__T("Internet"), __T("No"));
@@ -54,23 +54,23 @@ const Maybe<MovieInfo> LibmediainfoMovieInfoProvider::getMovieInfo(
   const QRegularExpression rNumber("(\\d+)");
 
   QRegularExpressionMatch width = rNumber.match(widthS);
-  if (!width.hasMatch()) return nothing();
+  if (!width.hasMatch()) return std::nullopt;
 
   QRegularExpressionMatch height = rNumber.match(heightS);
-  if (!height.hasMatch()) return nothing();
+  if (!height.hasMatch()) return std::nullopt;
 
   QRegularExpressionMatch frameRate =
       QRegularExpression("(\\d+).(\\d+)").match(frameRateS);
-  if (!frameRate.hasMatch()) return nothing();
+  if (!frameRate.hasMatch()) return std::nullopt;
   long frFloor = frameRate.captured(1).toLong();
   long frFrac = frameRate.captured(2).toLong();
 
   QRegularExpressionMatch duration = rNumber.match(durationS);
-  if (!duration.hasMatch()) return nothing();
+  if (!duration.hasMatch()) return std::nullopt;
 
   MovieInfo info(width.captured(1).toInt(), height.captured(1).toInt(),
                  (double)frFloor + (double)frFrac / 1000.0,
                  duration.captured(1).toDouble() / 1000.0);
 
-  return just<MovieInfo>(info);
+  return info;
 }

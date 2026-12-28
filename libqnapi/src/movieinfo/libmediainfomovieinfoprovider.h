@@ -19,9 +19,10 @@
 
 class LibmediainfoMovieInfoProvider : public MovieInfoProvider {
  public:
-  virtual ~LibmediainfoMovieInfoProvider() {}
+  ~LibmediainfoMovieInfoProvider() override {}
 
-  const Maybe<MovieInfo> getMovieInfo(const QString& moviePath) const;
+  const std::optional<MovieInfo> getMovieInfo(
+      const QString& moviePath) const override;
 };
 
 #endif  // LIBMEDIAINFOMOVIEINFOPARSER_H

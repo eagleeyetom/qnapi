@@ -17,19 +17,19 @@
 
 LangArgParser::LangArgParser() {}
 
-QVariant LangArgParser::parse(const QStringList& args,
-                              const QNapiConfig& config) const {
+CliArgParser::ParseResult LangArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   int idx = args.indexOf("-l");
   if (idx == -1) {
     idx = args.indexOf("--lang");
   }
   if (idx == -1) {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 
   if (idx == args.size() - 1) {
-    return QVariant::fromValue(ParseError{
-        tr("You need to pass language code after %1 argument").arg(args[idx])});
+    return ParseError{
+        tr("You need to pass language code after %1 argument").arg(args[idx])};
   }
 
   QString nextArg = args[idx + 1];
@@ -37,15 +37,14 @@ QVariant LangArgParser::parse(const QStringList& args,
   QString twoLetterLang = sl.toTwoLetter();
 
   if (twoLetterLang.isEmpty()) {
-    return QVariant::fromValue(
-        ParseError{tr("Invalid language code passed: %1").arg(nextArg)});
+    return ParseError{tr("Invalid language code passed: %1").arg(nextArg)};
   } else {
-    return QVariant::fromValue(ParsedModifier{config.setGeneralConfig(
-        config.generalConfig().setLanguage(twoLetterLang))});
+    return ParsedModifier{config.setGeneralConfig(
+        config.generalConfig().setLanguage(twoLetterLang))};
   }
 }
 
-Maybe<CliArgParser::HelpInfo> LangArgParser::helpInfo() const {
-  return just(
-      HelpInfo{"-l", "--lang", tr("code"), tr("Preferred subtitles language")});
+std::optional<CliArgParser::HelpInfo> LangArgParser::helpInfo() const {
+  return HelpInfo{"-l", "--lang", tr("code"),
+                  tr("Preferred subtitles language")};
 }

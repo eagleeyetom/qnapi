@@ -17,20 +17,20 @@
 
 BackupLangArgParser::BackupLangArgParser() {}
 
-QVariant BackupLangArgParser::parse(const QStringList& args,
-                                    const QNapiConfig& config) const {
+CliArgParser::ParseResult BackupLangArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   int idx = args.indexOf("-lb");
   if (idx == -1) {
     idx = args.indexOf("--lang-backup");
   }
   if (idx == -1) {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 
   if (idx == args.size() - 1) {
-    return QVariant::fromValue(
-        ParseError{tr("You need to pass backup language code after %1 argument")
-                       .arg(args[idx])});
+    return ParseError{
+        tr("You need to pass backup language code after %1 argument")
+            .arg(args[idx])};
   }
 
   QString nextArg = args[idx + 1];
@@ -38,15 +38,15 @@ QVariant BackupLangArgParser::parse(const QStringList& args,
   QString twoLetterLang = sl.toTwoLetter();
 
   if (twoLetterLang.isEmpty()) {
-    return QVariant::fromValue(
-        ParseError{tr("Invalid backup language code passed: %1").arg(nextArg)});
+    return ParseError{
+        tr("Invalid backup language code passed: %1").arg(nextArg)};
   } else {
-    return QVariant::fromValue(ParsedModifier{config.setGeneralConfig(
-        config.generalConfig().setBackupLanguage(twoLetterLang))});
+    return ParsedModifier{config.setGeneralConfig(
+        config.generalConfig().setBackupLanguage(twoLetterLang))};
   }
 }
 
-Maybe<CliArgParser::HelpInfo> BackupLangArgParser::helpInfo() const {
-  return just(HelpInfo{"-lb", "--lang-backup", tr("code"),
-                       tr("Alternative subtitles language")});
+std::optional<CliArgParser::HelpInfo> BackupLangArgParser::helpInfo() const {
+  return HelpInfo{"-lb", "--lang-backup", tr("code"),
+                  tr("Alternative subtitles language")};
 }

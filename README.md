@@ -4,7 +4,7 @@
 
 QNapi is free software for automatic fetching subtitles for given movie file.
 It uses online databases such as NapiProjekt, OpenSubtitles.com and Napisy24.
-It is based on the Qt library (Qt 6, or Qt 5.15), so it can be launched on any
+It is based on the Qt 6 library, so it can be launched on any
 supported operating system, including Windows, macOS and Linux.
 
 This repository is a maintained fork of QNapi. QNapi was originally created and
@@ -43,18 +43,19 @@ Please report bugs and feature requests at https://github.com/MikoWhy91/qnapi/is
 
 #### Prerequisites
 
-* C++17 compiler (`g++`, `clang++` or MSVC 2019+)
-* CMake 3.16 or newer (Ninja recommended)
-* Qt 6.2 or newer with the Core, Network, Widgets, Qt5Compat (Core5Compat) and
-  Linguist tools modules, or Qt 5.15 (Core, Network, Widgets, Linguist tools).
-  Qt 6 is used when both are installed.
+* C++20 compiler (GCC 11+, Clang 14+ or MSVC 2022)
+* CMake 3.21 or newer (Ninja recommended)
+* Qt 6.4 or newer with the Core, Network, Widgets and Linguist tools modules.
+  Subtitles in encodings other than Unicode and ISO-8859-1 (e.g. windows-1250) need
+  Qt built with ICU, as in Linux distributions and Qt's own packages for MSVC. Qt's
+  packages for macOS lack it, so QNapi leaves the encoding of such files unchanged there.
 * Linux: `libmediainfo` development files and `pkg-config`
 
 On Debian/Ubuntu:
 
 ```
 sudo apt install cmake ninja-build g++ pkg-config libmediainfo-dev \
-    qt6-base-dev qt6-tools-dev qt6-l10n-tools libqt6core5compat6-dev
+    qt6-base-dev qt6-tools-dev qt6-l10n-tools
 ```
 
 #### Runtime dependencies
@@ -93,7 +94,6 @@ Useful options (`-D<option>=<value>` when configuring):
 
 * `QNAPI_BUILD_GUI=OFF` / `QNAPI_BUILD_CLI=OFF` - skip the graphical (`qnapi`) or
   command-line (`qnapic`) application
-* `QNAPI_QT_MAJOR_VERSION=5` or `6` - pick the Qt version explicitly
 * `QNAPI_DISPLAYABLE_VERSION=0.3.0-rc1` - override the version shown in About,
   `--version` / `--help` and package names (the numeric `QNAPI_VERSION` in
   `libqnapi/src/version.h` is unchanged; used for prerelease tags)
@@ -159,7 +159,7 @@ found by file name are marked as possibly not matching and have to be picked fro
 
 The API is HTTPS-only. On Windows, Qt needs the OpenSSL DLLs next to the QNapi executable:
 `libssl-3-x64.dll` and `libcrypto-3-x64.dll` for Qt 6.5 and newer, `libssl-1_1-x64.dll` and
-`libcrypto-1_1-x64.dll` for Qt 5.15 - 6.4 (without `-x64` for 32-bit builds). `cmake --install`
+`libcrypto-1_1-x64.dll` for Qt 6.4 (without `-x64` for 32-bit builds). `cmake --install`
 copies them from the directory given in `OPENSSL_BIN_DIR` (CMake cache variable or environment
 variable); configuring prints a warning if they are missing. Qt's online installer and
 `aqtinstall` provide matching builds (`tools_opensslv3_x64`).

@@ -18,16 +18,15 @@
 
 ShowVersionArgParser::ShowVersionArgParser() {}
 
-QVariant ShowVersionArgParser::parse(const QStringList& args,
-                                     const QNapiConfig& config) const {
+CliArgParser::ParseResult ShowVersionArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   if (args.contains("-v") || args.contains("--version")) {
-    return QVariant::fromValue(ParsedCommand{
-        config, QVariant::fromValue(QNapiCommand::ShowVersion())});
+    return ParsedCommand{config, QNapiCommand::ShowVersion()};
   } else {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 }
 
-Maybe<CliArgParser::HelpInfo> ShowVersionArgParser::helpInfo() const {
-  return just(HelpInfo{"-v", "--version", "", tr("Show version and exit")});
+std::optional<CliArgParser::HelpInfo> ShowVersionArgParser::helpInfo() const {
+  return HelpInfo{"-v", "--version", "", tr("Show version and exit")};
 }

@@ -21,8 +21,8 @@ class ShowOptionsArgParser : public CliArgParser {
  public:
   ShowOptionsArgParser();
 
-  virtual QVariant parse(const QStringList& args,
-                         const QNapiConfig& config) const;
+  ParseResult parse(const QStringList& args,
+                    const QNapiConfig& config) const override;
 };
 
 #endif  // SHOWOPTIONS_H

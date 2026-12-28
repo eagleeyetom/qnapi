@@ -45,7 +45,9 @@ void printHeader(const Console &c) {
 void printHelp(const Console &c,
                const QList<QSharedPointer<CliArgParser>> &cliArgParsers) {
   auto helpLines = HelpHelper::formatHelpLinesText(cliArgParsers);
-  foreach (auto helpLine, helpLines) { c.printLine(helpLine); }
+  for (const auto &helpLine : helpLines) {
+    c.printLine(helpLine);
+  }
 }
 
 void printHelpLanguages(const Console &c, const QNapiConfig &config) {
@@ -57,7 +59,7 @@ void printHelpLanguages(const Console &c, const QNapiConfig &config) {
   SubtitleLanguage L, LB;
   QStringList langs = L.listLanguages();
 
-  foreach (QString lang, langs) {
+  for (const QString &lang : langs) {
     L.setLanguage(lang);
     c.printLine(QString(" %1 - %2").arg(L.toTwoLetter()).arg(lang));
   }
@@ -79,10 +81,11 @@ void printHelpLanguages(const Console &c, const QNapiConfig &config) {
   }
 }
 
-int processCommand(QVariant cliCommand, const QNapiConfig &config,
+int processCommand(const QNapiCommand::Command &cliCommand,
+                   const QNapiConfig &config,
                    const QList<QSharedPointer<CliArgParser>> &cliArgParsers) {
   using namespace QNapiCommand;
-  if (cliCommand.canConvert<ShowVersion>()) {
+  if (std::holds_alternative<ShowVersion>(cliCommand)) {
     const Console versionConsole;
     versionConsole.printLine(
         QString("QNapi %1").arg(LibQNapi::displayableVersion()));
@@ -93,12 +96,10 @@ int processCommand(QVariant cliCommand, const QNapiConfig &config,
 
   printHeader(c);
 
-  if (cliCommand.canConvert<DownloadSubtitles>()) {
-    QStringList movieFilePaths =
-        cliCommand.value<DownloadSubtitles>().movieFilePaths;
-    return CliSubtitlesDownloader::downloadSubtitlesFor(c, movieFilePaths,
-                                                        config);
-  } else if (cliCommand.canConvert<ShowHelpLanguages>()) {
+  if (auto download = std::get_if<DownloadSubtitles>(&cliCommand)) {
+    return CliSubtitlesDownloader::downloadSubtitlesFor(
+        c, download->movieFilePaths, config);
+  } else if (std::holds_alternative<ShowHelpLanguages>(cliCommand)) {
     printHelpLanguages(c, config);
     return 0;
   } else {
@@ -124,7 +125,9 @@ void sigHandler(int sig) {
 
   QFileInfoList files = tmpDir.entryInfoList(filters);
 
-  foreach (QFileInfo file, files) { QFile::remove(file.filePath()); }
+  for (const QFileInfo &file : files) {
+    QFile::remove(file.filePath());
+  }
 
   std::cout << tr("QNapi: finished.").toStdString() << std::endl;
 
@@ -140,8 +143,8 @@ void regSignal() {
   memset(&sa, 0, sizeof(struct sigaction));
   sigemptyset(&sa.sa_mask);
   sa.sa_handler = sigHandler;
-  sigaction(SIGTERM, &sa, 0);
-  sigaction(SIGINT, &sa, 0);
+  sigaction(SIGTERM, &sa, nullptr);
+  sigaction(SIGINT, &sa, nullptr);
 #endif
 }
 

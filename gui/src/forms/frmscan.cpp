@@ -22,22 +22,24 @@ frmScan::frmScan(QWidget *parent, Qt::WindowFlags f)
 
   setAttribute(Qt::WA_QuitOnClose, false);
 
-  connect(ui.pbDirectorySelect, SIGNAL(clicked()), this,
-          SLOT(selectDirectory()));
-  connect(ui.leDirectory, SIGNAL(textChanged(QString)), this,
-          SLOT(leDirectoryTextChanged()));
-  connect(ui.pbScan, SIGNAL(clicked()), this, SLOT(pbScanClicked()));
-  connect(&scanThread, SIGNAL(addFile(QString)), this, SLOT(addFile(QString)));
-  connect(&scanThread, SIGNAL(folderChange(QString)), this,
-          SLOT(folderChange(QString)));
-  connect(&scanThread, SIGNAL(scanFinished(bool)), this, SLOT(scanFinished()));
-  connect(ui.pbSelectAll, SIGNAL(clicked()), this, SLOT(pbSelectAllClicked()));
-  connect(ui.pbUnselectAll, SIGNAL(clicked()), this,
-          SLOT(pbUnselectAllClicked()));
-  connect(ui.pbInvertSelection, SIGNAL(clicked()), this,
-          SLOT(pbInvertSelectionClicked()));
-  connect(ui.lwMovies, SIGNAL(itemClicked(QListWidgetItem *)), this,
-          SLOT(lwMoviesClicked(QListWidgetItem *)));
+  connect(ui.pbDirectorySelect, &QPushButton::clicked, this,
+          &frmScan::selectDirectory);
+  connect(ui.leDirectory, &QLineEdit::textChanged, this,
+          &frmScan::leDirectoryTextChanged);
+  connect(ui.pbScan, &QPushButton::clicked, this, &frmScan::pbScanClicked);
+  connect(&scanThread, &ScanFilesThread::addFile, this, &frmScan::addFile);
+  connect(&scanThread, &ScanFilesThread::folderChange, this,
+          &frmScan::folderChange);
+  connect(&scanThread, &ScanFilesThread::scanFinished, this,
+          &frmScan::scanFinished);
+  connect(ui.pbSelectAll, &QPushButton::clicked, this,
+          &frmScan::pbSelectAllClicked);
+  connect(ui.pbUnselectAll, &QPushButton::clicked, this,
+          &frmScan::pbUnselectAllClicked);
+  connect(ui.pbInvertSelection, &QPushButton::clicked, this,
+          &frmScan::pbInvertSelectionClicked);
+  connect(ui.lwMovies, &QCheckedListWidget::itemClicked, this,
+          &frmScan::lwMoviesClicked);
 
   if (QFileInfo(scanConfig.lastDir()).isDir())
     ui.leDirectory->setText(scanConfig.lastDir());
@@ -281,7 +283,7 @@ bool ScanFilesThread::doScan(const QString &path, QDir::Filters filters) {
       bool subtitleFileFound = false;
       if (skipIfSubtitlesExists) {
         QString basePath = (*p).absolutePath() + "/" + (*p).completeBaseName();
-        foreach (QString subExt, staticConfig->subtitleExtensions()) {
+        for (const QString &subExt : staticConfig->subtitleExtensions()) {
           if (QFile::exists(basePath + "." + subExt) ||
               (!languageTag.isEmpty() &&
                QFile::exists(basePath + "." + languageTag + "." + subExt))) {

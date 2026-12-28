@@ -52,7 +52,7 @@ void frmListSubtitles::setSubtitlesList(QList<SubtitleInfo> list) {
   ui.twSubtitles->clear();
 
   int i = 0, goodCount = 0, badCount = 0;
-  foreach (SubtitleInfo s, list) {
+  for (const SubtitleInfo &s : list) {
     bool highlight = (s.resolution != SUBTITLE_UNKNOWN);
 
     QListWidgetItem *listItem = new QListWidgetItem();

@@ -135,7 +135,7 @@ bool SubtitlePostProcessor::ppRemoveLinesContainingWords(
   QList<QByteArray> lines = f.readAll().split('\n');
   QList<QByteArray> out;
 
-  foreach (QByteArray line, lines) {
+  for (QByteArray line : std::as_const(lines)) {
     int i;
     while ((i = line.indexOf('\r')) >= 0) line.remove(i, 1);
 
@@ -147,7 +147,7 @@ bool SubtitlePostProcessor::ppRemoveLinesContainingWords(
     }
 
     bool found = false;
-    foreach (QString word, wordList) {
+    for (const QString& word : wordList) {
       if (encLine.contains(word, Qt::CaseInsensitive)) {
         found = true;
         break;
@@ -163,7 +163,7 @@ bool SubtitlePostProcessor::ppRemoveLinesContainingWords(
   if (!f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
     return false;
 
-  foreach (QByteArray line, out) {
+  for (const QByteArray& line : out) {
     f.write(line);
     f.write("\n", 1);
   }

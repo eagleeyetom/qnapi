@@ -25,7 +25,7 @@ class SubtitleItemDelegate : public QStyledItemDelegate {
  public:
   enum { ResolutionRole = Qt::UserRole + 1 };
 
-  explicit SubtitleItemDelegate(QObject *parent = 0)
+  explicit SubtitleItemDelegate(QObject *parent = nullptr)
       : QStyledItemDelegate(parent) {}
 
   void paint(QPainter *painter, const QStyleOptionViewItem &option,

@@ -27,15 +27,15 @@ class frmListSubtitles : public QDialog {
   Q_OBJECT
 
  public:
-  frmListSubtitles(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmListSubtitles() {}
+  frmListSubtitles(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmListSubtitles() override {}
 
  public slots:
 
   void setFileName(const QString &name);
   void setSubtitlesList(QList<SubtitleInfo> list);
   int getSelectedIndex();
-  void accept();
+  void accept() override;
 
  private:
   Ui::frmListSubtitles ui;

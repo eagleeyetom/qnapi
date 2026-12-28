@@ -16,21 +16,21 @@
 #ifndef __QNAPI__H__
 #define __QNAPI__H__
 
+#include <QList>
+#include <QSharedPointer>
+#include <QString>
+#include <QStringList>
+#include <optional>
+
 #include "config/qnapiconfig.h"
 #include "engines/subtitledownloadengine.h"
 #include "engines/subtitledownloadenginesregistry.h"
 #include "subtitleinfo.h"
 
-#include <Maybe.h>
-#include <QList>
-#include <QSharedPointer>
-#include <QString>
-#include <QStringList>
-
 class QNapi {
  public:
   QNapi(const QNapiConfig& config,
-        const Maybe<QString>& specificEngine = nothing());
+        const std::optional<QString>& specificEngine = std::nullopt);
   // uses the given engines instead of creating them from the config
   QNapi(const QNapiConfig& config,
         const QList<QSharedPointer<SubtitleDownloadEngine>>& engines);

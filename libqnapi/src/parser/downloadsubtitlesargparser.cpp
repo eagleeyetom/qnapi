@@ -19,11 +19,11 @@
 
 DownloadSubtitlesArgParser::DownloadSubtitlesArgParser() {}
 
-QVariant DownloadSubtitlesArgParser::parse(const QStringList& args,
-                                           const QNapiConfig& config) const {
+CliArgParser::ParseResult DownloadSubtitlesArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   QStringList filePaths;
 
-  foreach (QString arg, args) {
+  for (QString arg : args) {
     if (QFileInfo(arg).isFile()) {
       filePaths << arg;
       continue;
@@ -39,10 +39,8 @@ QVariant DownloadSubtitlesArgParser::parse(const QStringList& args,
   }
 
   if (filePaths.isEmpty()) {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   } else {
-    return QVariant::fromValue(ParsedCommand{
-        config,
-        QVariant::fromValue(QNapiCommand::DownloadSubtitles{filePaths})});
+    return ParsedCommand{config, QNapiCommand::DownloadSubtitles{filePaths}};
   }
 }

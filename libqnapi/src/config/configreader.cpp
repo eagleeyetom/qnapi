@@ -94,7 +94,7 @@ const GeneralConfig ConfigReader::readGeneralConfig(
 const QList<QPair<QString, bool>> ConfigReader::readEnabledEngines(
     const QSettings& settings) const {
   QList<QPair<QString, bool>> defaultEnabledEngines;
-  foreach (QString engineName, enginesRegistry->listEngineNames()) {
+  for (const QString& engineName : enginesRegistry->listEngineNames()) {
     defaultEnabledEngines << qMakePair(engineName, true);
   }
 
@@ -105,7 +105,7 @@ const QList<QPair<QString, bool>> ConfigReader::readEnabledEngines(
     return defaultEnabledEngines;
   } else {
     QList<QPair<QString, bool>> enabledEngines;
-    foreach (QString engineEnableStr, enabledEnginesStr) {
+    for (const QString& engineEnableStr : enabledEnginesStr) {
       QStringList engineParts = engineEnableStr.split(":", Qt::SkipEmptyParts);
       if (engineParts.size() != 2) {
         return defaultEnabledEngines;
@@ -119,7 +119,7 @@ const QList<QPair<QString, bool>> ConfigReader::readEnabledEngines(
 const QMap<QString, EngineConfig> ConfigReader::readEnginesConfig(
     const QSettings& settings) const {
   QMap<QString, EngineConfig> engineConfigurations;
-  foreach (QString engineName, enginesRegistry->listEngineNames()) {
+  for (const QString& engineName : enginesRegistry->listEngineNames()) {
     engineConfigurations.insert(engineName,
                                 readEngineConfig(engineName, settings));
   }
@@ -194,8 +194,8 @@ const GeneralConfig ConfigReader::resolveP7zipPath(
 
     QStringList p7zipBinaries = {"7z", "7za"};
 
-    foreach (const QString sysPath, sysPaths) {
-      foreach (const QString p7zipBinary, p7zipBinaries) {
+    for (const QString& sysPath : sysPaths) {
+      for (const QString& p7zipBinary : p7zipBinaries) {
         QFileInfo fi(sysPath + QDir::separator() + p7zipBinary);
         if (fi.isExecutable()) {
           p7zipPath = fi.absoluteFilePath();

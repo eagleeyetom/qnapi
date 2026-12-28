@@ -15,9 +15,10 @@
 #ifndef __FRMCONVERT_H__
 #define __FRMCONVERT_H__
 
-#include <Maybe.h>
 #include <QDialog>
 #include <QSharedPointer>
+#include <optional>
+
 #include "config/postprocessingconfig.h"
 #include "config/staticconfig.h"
 #include "subconvert/subtitleconverter.h"
@@ -27,8 +28,8 @@
 class frmConvert : public QDialog {
   Q_OBJECT
  public:
-  frmConvert(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmConvert() {}
+  frmConvert(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmConvert() override {}
 
  private:
   Ui::frmConvert ui;
@@ -40,7 +41,7 @@ class frmConvert : public QDialog {
   QString srcFormat, targetFormat;
 
   void checkFPSNeeded();
-  Maybe<QString> determineMovieFPS(const QString &defaultMovieFilePath);
+  std::optional<QString> determineMovieFPS(const QString &defaultMovieFilePath);
   void generateTargetFileName();
 
  private slots:

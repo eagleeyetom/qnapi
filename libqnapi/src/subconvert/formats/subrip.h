@@ -19,15 +19,15 @@
 
 class SubRipSubtitleFormat : public SubtitleFormat {
  public:
-  virtual ~SubRipSubtitleFormat() {}
+  ~SubRipSubtitleFormat() override {}
 
-  bool isTimeBased() const { return true; }
-  QString formatName() const { return "SRT"; }
-  QString defaultExtension() const { return "srt"; }
+  bool isTimeBased() const override { return true; }
+  QString formatName() const override { return "SRT"; }
+  QString defaultExtension() const override { return "srt"; }
 
-  bool detect(const QStringList &lines) const;
-  SubFile decode(const QStringList &lines) const;
-  QStringList encode(const SubFile &subFile) const;
+  bool detect(const QStringList &lines) const override;
+  SubFile decode(const QStringList &lines) const override;
+  QStringList encode(const SubFile &subFile) const override;
 
  private:
   struct SrtTimestamps {

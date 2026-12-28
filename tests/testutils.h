@@ -41,9 +41,9 @@ inline QByteArray readFile(const QString& path) {
 class FixedMovieInfoProvider : public MovieInfoProvider {
  public:
   explicit FixedMovieInfoProvider(double fps) : fps(fps) {}
-  const Maybe<MovieInfo> getMovieInfo(const QString&) const {
-    if (fps <= 0.0) return nothing();
-    return just(MovieInfo(640, 480, fps, 100.0));
+  const std::optional<MovieInfo> getMovieInfo(const QString&) const {
+    if (fps <= 0.0) return std::nullopt;
+    return MovieInfo(640, 480, fps, 100.0);
   }
 
  private:
@@ -60,7 +60,7 @@ class FakeEngine : public SubtitleDownloadEngine {
 
   FakeEngine(const QString& name, const QString& tmpPath)
       : SubtitleDownloadEngine(tmpPath),
-        metadata(name, name, nothing(), nothing()) {}
+        metadata(name, name, std::nullopt, std::nullopt) {}
 
   QMap<QString, QList<Result>> results;
   QString errorOnSearch;
@@ -87,14 +87,14 @@ class FakeEngine : public SubtitleDownloadEngine {
   QList<SubtitleInfo> listSubtitles() { return subtitlesList; }
 
   bool download(QUuid id) {
-    Maybe<SubtitleInfo> s = resolveById(id);
+    std::optional<SubtitleInfo> s = resolveById(id);
     if (!s || !downloadSucceeds) return false;
     downloadedNames << s.value().name;
     return true;
   }
 
   bool unpack(QUuid id) {
-    Maybe<SubtitleInfo> s = resolveById(id);
+    std::optional<SubtitleInfo> s = resolveById(id);
     if (!s) return false;
     subtitlesTmp = tmpPath + "/" + s.value().name + "." + fileSuffix;
     if (!fileContent.isEmpty()) return writeFile(subtitlesTmp, fileContent);

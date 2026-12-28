@@ -20,7 +20,7 @@ QString QNapiConfig::toString() const {
 
   QTextStream ees(&enabledEnginesStr);
   typedef QPair<QString, bool> EngineEnableCfg;
-  foreach (EngineEnableCfg engineCfg, enabledEngines()) {
+  for (const EngineEnableCfg& engineCfg : enabledEngines()) {
     QString engineName = engineCfg.first;
     bool engineEnabled = engineCfg.second;
     QString engineEnabledStr = engineEnabled ? "enabled" : "disabled";
@@ -28,7 +28,7 @@ QString QNapiConfig::toString() const {
   }
 
   QTextStream es(&enginesCfgStr);
-  foreach (QString engineName, enginesConfig().keys()) {
+  for (const QString& engineName : enginesConfig().keys()) {
     EngineConfig cfg = *enginesConfig().find(engineName);
     es << " " << engineName << ": " << Qt::endl
        << "  nick: " << cfg.nick() << Qt::endl

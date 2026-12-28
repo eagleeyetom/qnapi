@@ -24,15 +24,15 @@ class frmNapisy24Config : public QDialog {
   Q_OBJECT
 
  public:
-  frmNapisy24Config(const EngineConfig &config, QWidget *parent = 0,
+  frmNapisy24Config(const EngineConfig &config, QWidget *parent = nullptr,
                     Qt::WindowFlags f = {});
-  ~frmNapisy24Config() {}
+  ~frmNapisy24Config() override {}
 
   EngineConfig getConfig() const;
 
  public slots:
 
-  void accept();
+  void accept() override;
   void pbRegisterClicked();
 
  private:

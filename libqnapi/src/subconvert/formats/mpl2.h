@@ -19,15 +19,15 @@
 
 class MPL2SubtitleFormat : public SubtitleFormat {
  public:
-  virtual ~MPL2SubtitleFormat() {}
+  ~MPL2SubtitleFormat() override {}
 
-  bool isTimeBased() const { return true; }
-  QString formatName() const { return "MPL2"; }
-  QString defaultExtension() const { return "txt"; }
+  bool isTimeBased() const override { return true; }
+  QString formatName() const override { return "MPL2"; }
+  QString defaultExtension() const override { return "txt"; }
 
-  bool detect(const QStringList &lines) const;
-  SubFile decode(const QStringList &lines) const;
-  QStringList encode(const SubFile &subFile) const;
+  bool detect(const QStringList &lines) const override;
+  SubFile decode(const QStringList &lines) const override;
+  QStringList encode(const SubFile &subFile) const override;
 
  private:
   QString encodeEntry(const SubEntry &entry) const;

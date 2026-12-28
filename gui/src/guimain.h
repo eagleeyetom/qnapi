@@ -26,7 +26,7 @@
 namespace GuiMain {
 Q_DECLARE_NAMESPACE_TR(GuiMain)
 
-int processCommand(QNapiApp &app, QVariant cliCommand,
+int processCommand(QNapiApp &app, const QNapiCommand::Command &cliCommand,
                    const QNapiConfig &config,
                    const QList<QSharedPointer<CliArgParser>> &cliArgParsers);
 void showHelpText(const QString &helpText);

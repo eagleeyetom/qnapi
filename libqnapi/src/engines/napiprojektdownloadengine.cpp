@@ -55,7 +55,7 @@ SubtitleDownloadEngineMetadata NapiProjektDownloadEngine::metadata =
     SubtitleDownloadEngineMetadata(
         "NapiProjekt",
         QObject::tr("<b>www.napiprojekt.pl</b> subtitles download engine"),
-        just(QUrl("http://www.napiprojekt.pl/rejestracja")), nothing());
+        QUrl("http://www.napiprojekt.pl/rejestracja"), std::nullopt);
 
 NapiProjektDownloadEngine::NapiProjektDownloadEngine(
     const QString &tmpPath, const EngineConfig &config,
@@ -80,7 +80,8 @@ QString NapiProjektDownloadEngine::checksum(QString filename) {
 }
 
 bool NapiProjektDownloadEngine::lookForSubtitles(QString lang) {
-  Maybe<QString> tmpPackedFileOpt = downloadByLangAndChecksum(lang, checkSum);
+  std::optional<QString> tmpPackedFileOpt =
+      downloadByLangAndChecksum(lang, checkSum);
 
   if (!tmpPackedFileOpt) {
     return false;
@@ -99,14 +100,14 @@ QList<SubtitleInfo> NapiProjektDownloadEngine::listSubtitles() {
 }
 
 bool NapiProjektDownloadEngine::download(QUuid id) {
-  Maybe<SubtitleInfo> ms = resolveById(id);
+  std::optional<SubtitleInfo> ms = resolveById(id);
 
   return ms && QFile::exists(ms.value().sourceLocation);
 }
 
-Maybe<QString> NapiProjektDownloadEngine::downloadByLangAndChecksum(
+std::optional<QString> NapiProjektDownloadEngine::downloadByLangAndChecksum(
     QString lang, QString checksum) const {
-  if (checksum.isEmpty()) return nothing();
+  if (checksum.isEmpty()) return std::nullopt;
 
   QString urlTxt = napiDownloadUrlTpl.arg(npLangWrapper(lang))
                        .arg(checksum)
@@ -120,28 +121,28 @@ Maybe<QString> NapiProjektDownloadEngine::downloadByLangAndChecksum(
   SyncHTTP http;
   QNetworkReply *reply = http.syncGet(QNetworkRequest(url));
 
-  if (reply->error() != QNetworkReply::NoError) return nothing();
+  if (reply->error() != QNetworkReply::NoError) return std::nullopt;
 
   QByteArray buffer = reply->readAll();
 
-  if (buffer.indexOf("NPc") == 0) return nothing();
+  if (buffer.indexOf("NPc") == 0) return std::nullopt;
 
   QString tmpPackedFile = generateTmpPath();
 
   QFile file(tmpPackedFile);
   if (file.exists()) file.remove();
-  if (!file.open(QIODevice::WriteOnly)) return nothing();
+  if (!file.open(QIODevice::WriteOnly)) return std::nullopt;
 
   long r = file.write(buffer);
   file.close();
 
-  if (r < 0) return nothing();
+  if (r < 0) return std::nullopt;
 
-  return just(tmpPackedFile);
+  return tmpPackedFile;
 }
 
 bool NapiProjektDownloadEngine::unpack(QUuid id) {
-  Maybe<SubtitleInfo> ms = resolveById(id);
+  std::optional<SubtitleInfo> ms = resolveById(id);
   if (!ms) return false;
 
   if (!QFile::exists(movie)) return false;
@@ -215,8 +216,8 @@ QString NapiProjektDownloadEngine::npFDigest(const QString &input) {
     i = idx[j];
 
     tmp[0] = input[i].toLatin1();
-    t = a + static_cast<int>(strtol(tmp, NULL, 16));
-    v = static_cast<int>(strtol(input.mid(t, 2).toLocal8Bit(), NULL, 16));
+    t = a + static_cast<int>(strtol(tmp, nullptr, 16));
+    v = static_cast<int>(strtol(input.mid(t, 2).toLocal8Bit(), nullptr, 16));
 
     snprintf(tmp, 2, "%x", (v * m) % 0x10);
     b += tmp;

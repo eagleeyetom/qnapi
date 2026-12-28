@@ -16,15 +16,16 @@
 #define __QNAPITHREAD__H__
 
 #include <QThread>
+#include <atomic>
 
 class QNapiThread : public QThread {
   Q_OBJECT
  public:
-  QNapiThread() : abort(false) {}
   void requestAbort() { abort = true; }
 
  protected:
-  bool abort;
+  // set by the GUI thread while run() reads it
+  std::atomic_bool abort = false;
 };
 
 #endif

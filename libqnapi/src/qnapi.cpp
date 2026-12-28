@@ -22,7 +22,8 @@
 
 #include <algorithm>
 
-QNapi::QNapi(const QNapiConfig& config, const Maybe<QString>& specificEngine)
+QNapi::QNapi(const QNapiConfig& config,
+             const std::optional<QString>& specificEngine)
     : enginesRegistry(LibQNapi::subtitleDownloadEngineRegistry()),
       config(config) {
   if (specificEngine) {
@@ -65,13 +66,13 @@ bool QNapi::checkWritePermissions() {
 
 void QNapi::clearSubtitlesList() {
   subtitlesList.clear();
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     e->clearSubtitlesList();
   }
 }
 
 void QNapi::checksum() {
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     e->checksum(movie);
   }
 }
@@ -80,7 +81,7 @@ bool QNapi::lookForSubtitles(QString lang, QString engine) {
   bool result = false;
 
   if (engine.isEmpty()) {
-    foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+    for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
       e->setMoviePath(movie);
       result = (e->lookForSubtitles(lang) && hasAcceptableSubtitles(e)) ||
                result;
@@ -105,7 +106,7 @@ bool QNapi::lookForSubtitles(QString lang, QString engine) {
 QList<SubtitleInfo> QNapi::listSubtitles() {
   subtitlesList.clear();
 
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     QList<SubtitleInfo> list = e->listSubtitles();
     subtitlesList << list;
   }
@@ -197,7 +198,7 @@ void QNapi::postProcessSubtitles() const {
 }
 
 void QNapi::cleanup() {
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     e->cleanup();
   }
 }
@@ -217,7 +218,7 @@ QStringList QNapi::takeEngineNotices() {
 }
 
 bool QNapi::hasAnySubtitles() const {
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     if (!e->subtitlesList.isEmpty()) return true;
   }
   return false;
@@ -225,7 +226,7 @@ bool QNapi::hasAnySubtitles() const {
 
 bool QNapi::hasAcceptableSubtitles(
     const QSharedPointer<SubtitleDownloadEngine>& e) const {
-  foreach (const SubtitleInfo& s, e->subtitlesList) {
+  for (const SubtitleInfo& s : e->subtitlesList) {
     if (s.resolution != SUBTITLE_BAD) return true;
   }
   return false;
@@ -240,14 +241,14 @@ void QNapi::collectEngineError(const QSharedPointer<SubtitleDownloadEngine>& e,
 
 QStringList QNapi::listLoadedEngines() const {
   QStringList list;
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     list << e->meta().name();
   }
   return list;
 }
 
 QSharedPointer<SubtitleDownloadEngine> QNapi::engineByName(QString name) const {
-  foreach (QSharedPointer<SubtitleDownloadEngine> e, enginesList) {
+  for (const QSharedPointer<SubtitleDownloadEngine>& e : enginesList) {
     if (name == e->meta().name()) {
       return e;
     }

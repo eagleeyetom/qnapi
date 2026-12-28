@@ -17,35 +17,35 @@
 
 FormatArgParser::FormatArgParser() {}
 
-QVariant FormatArgParser::parse(const QStringList& args,
-                                const QNapiConfig& config) const {
+CliArgParser::ParseResult FormatArgParser::parse(
+    const QStringList& args, const QNapiConfig& config) const {
   int idx = args.indexOf("-f");
   if (idx == -1) {
     idx = args.indexOf("--format");
   }
   if (idx == -1) {
-    return QVariant::fromValue(NothingParsed());
+    return NothingParsed();
   }
 
   if (idx == args.size() - 1) {
-    return QVariant::fromValue(ParseError{
+    return ParseError{
         tr("You need to pass subtitles format code after %1 argument")
-            .arg(args[idx])});
+            .arg(args[idx])};
   }
 
   QString format = args[idx + 1];
 
   if (LibQNapi::subtitleFormatsRegistry()->select(format).isNull()) {
-    return QVariant::fromValue(ParseError{
-        tr("Invalid target subtitles format passed: %1").arg(format)});
+    return ParseError{
+        tr("Invalid target subtitles format passed: %1").arg(format)};
   } else {
-    return QVariant::fromValue(ParsedModifier{config.setPostProcessingConfig(
-        config.postProcessingConfig().setSubFormat(format))});
+    return ParsedModifier{config.setPostProcessingConfig(
+        config.postProcessingConfig().setSubFormat(format))};
   }
 }
 
-Maybe<CliArgParser::HelpInfo> FormatArgParser::helpInfo() const {
-  return just(HelpInfo{
+std::optional<CliArgParser::HelpInfo> FormatArgParser::helpInfo() const {
+  return HelpInfo{
       "-f", "--format", tr("format"),
-      tr("Select target subtitles file format (one of mDVD, MPL2, SRT, TMP)")});
+      tr("Select target subtitles file format (one of mDVD, MPL2, SRT, TMP)")};
 }

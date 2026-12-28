@@ -190,7 +190,7 @@ class TestQNapi : public QObject {
             .setEncodingChangeMethod(ECM_CHANGE)
             .setEncodingAutoDetectFrom(false)
             .setEncodingFrom("UTF-8")
-            .setEncodingTo("windows-1250")
+            .setEncodingTo("ISO-8859-1")
             .setSubFormat("TMP")
             .setSkipConvertAds(true));
     auto e = engine("A");
@@ -204,8 +204,9 @@ class TestQNapi : public QObject {
     QVERIFY(napi.ppEnabled());
     napi.postProcessSubtitles();
     QVERIFY(napi.matchSubtitles());
-    QCOMPARE(TestUtils::readFile(tmp.filePath("pp.pl.txt")).replace("\r\n", "\n"),
-             QByteArray("00:00:01: \xbf\xf3\xb3w\n"));
+    QCOMPARE(
+        TestUtils::readFile(tmp.filePath("pp.pl.txt")).replace("\r\n", "\n"),
+        QByteArray("00:00:01: ?\xf3?w\n"));
   }
 
   void languageTagInFileName_data() {

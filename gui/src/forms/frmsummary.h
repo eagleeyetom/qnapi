@@ -27,8 +27,8 @@
 class frmSummary : public QDialog {
   Q_OBJECT
  public:
-  frmSummary(QWidget *parent = 0, Qt::WindowFlags f = {});
-  ~frmSummary() {}
+  frmSummary(QWidget *parent = nullptr, Qt::WindowFlags f = {});
+  ~frmSummary() override {}
 
   void setSummaryList(QList<SubtitleInfo> list);
 

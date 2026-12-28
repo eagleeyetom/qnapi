@@ -48,7 +48,7 @@ bool findSubtitles(const Console& c, const QNapiConfig& config, QNapi& napi) {
   QString langBackup = config.generalConfig().backupLanguage();
 
   if (sp == SP_SEARCH_ALL_WITH_BACKUP_LANG) {
-    foreach (QString e, napi.listLoadedEngines()) {
+    for (const QString& e : napi.listLoadedEngines()) {
       c.printLineOrdinary(
           tr("Searching for subtitles [%1] (%2)...").arg(lang, e));
       found = napi.lookForSubtitles(lang, e) || found;
@@ -58,7 +58,7 @@ bool findSubtitles(const Console& c, const QNapiConfig& config, QNapi& napi) {
       found = napi.lookForSubtitles(langBackup, e) || found;
     }
   } else {
-    foreach (QString e, napi.listLoadedEngines()) {
+    for (const QString& e : napi.listLoadedEngines()) {
       c.printLineOrdinary(
           tr("Searching for subtitles [%1] (%2)...").arg(lang, e));
       found = napi.lookForSubtitles(lang, e) || found;
@@ -67,7 +67,7 @@ bool findSubtitles(const Console& c, const QNapiConfig& config, QNapi& napi) {
     }
 
     if (!found && !langBackup.isEmpty()) {
-      foreach (QString e, napi.listLoadedEngines()) {
+      for (const QString& e : napi.listLoadedEngines()) {
         c.printLineOrdinary(
             tr("Searching for subtitles in alternative language [%1] (%2)...")
                 .arg(langBackup, e));
@@ -87,7 +87,7 @@ void printSubtitlesList(const Console& c, QNapi& napi) {
 
   int i = 1;
 
-  foreach (SubtitleInfo s, napi.listSubtitles()) {
+  for (const SubtitleInfo& s : napi.listSubtitles()) {
     QString resolution = "";
 
     if (s.resolution == SUBTITLE_GOOD)
@@ -105,8 +105,8 @@ void printSubtitlesList(const Console& c, QNapi& napi) {
   }
 }
 
-Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
-                           QNapi& napi) {
+std::optional<int> selectSubtitles(const Console& c, const QNapiConfig& config,
+                                   QNapi& napi) {
   bool showList = false;
   bool napiShowList = napi.needToShowList();
 
@@ -123,9 +123,9 @@ Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
       c.printLineWarning(
           tr("Found subtitles do not match the video file and need to be "
              "chosen from the list (option -s)."));
-      return just(-1);
+      return -1;
     }
-    return just(napi.bestIdx());
+    return napi.bestIdx();
   } else {
     QList<SubtitleInfo> subtitlesList = napi.listSubtitles();
 
@@ -133,18 +133,18 @@ Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
     int selIdx = c.inputNumber(tr("Select subtitles to download: "), 0,
                                subtitlesList.size());
     if (selIdx == 0) {
-      return nothing();
+      return std::nullopt;
     } else {
-      return just(selIdx - 1);
+      return selIdx - 1;
     }
   }
 }
 
 void printEngineErrors(const Console& c, QNapi& napi) {
-  foreach (QString engineError, napi.takeEngineErrors()) {
+  for (const QString& engineError : napi.takeEngineErrors()) {
     c.printLineError(engineError);
   }
-  foreach (QString engineNotice, napi.takeEngineNotices()) {
+  for (const QString& engineNotice : napi.takeEngineNotices()) {
     c.printLineOrdinary(engineNotice);
   }
 }
@@ -207,7 +207,7 @@ int downloadForMovie(const Console& c, const QString& movieFilePath, int i,
     return EC_SUBTITLES_NOT_FOUND;
   }
 
-  Maybe<int> selIdx = selectSubtitles(c, config, napi);
+  std::optional<int> selIdx = selectSubtitles(c, config, napi);
 
   if (selIdx && selIdx.value() < 0) {
     napi.cleanup();

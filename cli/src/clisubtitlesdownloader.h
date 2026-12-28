@@ -15,12 +15,12 @@
 #ifndef CLISUBTITLESDOWNLOADER_H
 #define CLISUBTITLESDOWNLOADER_H
 
+#include <QStringList>
+#include <optional>
+
 #include "config/qnapiconfig.h"
 #include "tr.h"
 #include "utils/console.h"
-
-#include <Maybe.h>
-#include <QStringList>
 
 class QNapi;
 
@@ -44,8 +44,8 @@ int downloadSubtitlesFor(const Console& c, const QStringList& movieFilePaths,
 
 // steps of downloadSubtitlesFor(), used directly by the tests
 bool findSubtitles(const Console& c, const QNapiConfig& config, QNapi& napi);
-Maybe<int> selectSubtitles(const Console& c, const QNapiConfig& config,
-                           QNapi& napi);
+std::optional<int> selectSubtitles(const Console& c, const QNapiConfig& config,
+                                   QNapi& napi);
 int downloadForMovie(const Console& c, const QString& movieFilePath, int i,
                      int total, const QNapiConfig& config, QNapi& napi);
 };  // namespace CliSubtitlesDownloader

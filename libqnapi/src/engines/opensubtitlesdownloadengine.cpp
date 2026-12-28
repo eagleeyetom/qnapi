@@ -45,8 +45,8 @@ SubtitleDownloadEngineMetadata OpenSubtitlesDownloadEngine::metadata =
     SubtitleDownloadEngineMetadata(
         "OpenSubtitles",
         QObject::tr("<b>www.opensubtitles.com</b> subtitles download engine"),
-        just(QUrl("https://www.opensubtitles.com/en/users/sign_up")),
-        just(QUrl("https://www.opensubtitles.com/en/upload")));
+        QUrl("https://www.opensubtitles.com/en/users/sign_up"),
+        QUrl("https://www.opensubtitles.com/en/upload"));
 
 const QUrl OpenSubtitlesDownloadEngine::apiKeyUrl =
     QUrl("https://www.opensubtitles.com/en/consumers");
@@ -196,7 +196,7 @@ QList<SubtitleInfo> OpenSubtitlesDownloadEngine::listSubtitles() {
 bool OpenSubtitlesDownloadEngine::download(QUuid id) {
   error.clear();
 
-  Maybe<SubtitleInfo> ms = resolveById(id);
+  std::optional<SubtitleInfo> ms = resolveById(id);
   if (!ms) return false;
 
   SubtitleInfo s = ms.value();
@@ -257,7 +257,7 @@ bool OpenSubtitlesDownloadEngine::download(QUuid id) {
 }
 
 bool OpenSubtitlesDownloadEngine::unpack(QUuid id) {
-  Maybe<SubtitleInfo> ms = resolveById(id);
+  std::optional<SubtitleInfo> ms = resolveById(id);
   if (!ms) return false;
 
   if (!QFile::exists(movie)) return false;

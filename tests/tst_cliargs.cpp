@@ -60,11 +60,12 @@ class TestCliArgs : public QObject {
   void extension() {
     QFETCH(QString, extension);
     QFETCH(bool, valid);
-    QVariant result = ExtensionArgParser().parse({"-e", extension}, config);
-    QCOMPARE(result.canConvert<CliArgParser::ParseError>(), !valid);
-    QCOMPARE(result.canConvert<CliArgParser::ParsedModifier>(), valid);
+    const auto result = ExtensionArgParser().parse({"-e", extension}, config);
+    QCOMPARE(std::holds_alternative<CliArgParser::ParseError>(result), !valid);
+    QCOMPARE(std::holds_alternative<CliArgParser::ParsedModifier>(result),
+             valid);
     if (valid) {
-      QCOMPARE(result.value<CliArgParser::ParsedModifier>()
+      QCOMPARE(std::get<CliArgParser::ParsedModifier>(result)
                    .refinedConfig.postProcessingConfig()
                    .subExtension(),
                extension);
@@ -72,21 +73,18 @@ class TestCliArgs : public QObject {
   }
 
   void language() {
-    QVariant ok = LangArgParser().parse({"--lang", "pl"}, config);
-    QVERIFY(ok.canConvert<CliArgParser::ParsedModifier>());
-    QCOMPARE(ok.value<CliArgParser::ParsedModifier>()
+    const auto ok = LangArgParser().parse({"--lang", "pl"}, config);
+    QVERIFY(std::holds_alternative<CliArgParser::ParsedModifier>(ok));
+    QCOMPARE(std::get<CliArgParser::ParsedModifier>(ok)
                  .refinedConfig.generalConfig()
                  .language(),
              QString("pl"));
-    QVERIFY(LangArgParser()
-                .parse({"-l", "xx"}, config)
-                .canConvert<CliArgParser::ParseError>());
-    QVERIFY(LangArgParser()
-                .parse({"-l"}, config)
-                .canConvert<CliArgParser::ParseError>());
-    QVERIFY(LangArgParser()
-                .parse({"movie.avi"}, config)
-                .canConvert<CliArgParser::NothingParsed>());
+    QVERIFY(std::holds_alternative<CliArgParser::ParseError>(
+        LangArgParser().parse({"-l", "xx"}, config)));
+    QVERIFY(std::holds_alternative<CliArgParser::ParseError>(
+        LangArgParser().parse({"-l"}, config)));
+    QVERIFY(std::holds_alternative<CliArgParser::NothingParsed>(
+        LangArgParser().parse({"movie.avi"}, config)));
   }
 
   void downloadCommand() {
@@ -97,18 +95,16 @@ class TestCliArgs : public QObject {
         {"-q", "-l", "pl", "-lb", "en", "-f", "srt", "-e", "txt", movie,
          "missing.avi"},
         config);
-    QVERIFY(result.is<Maybe<CliArgParser::ParsedCommand>>());
-    auto command = result.as<Maybe<CliArgParser::ParsedCommand>>();
+    auto command = std::get_if<CliArgParser::ParsedCommand>(&result);
     QVERIFY(command);
-    QVERIFY(
-        command.value().command.canConvert<QNapiCommand::DownloadSubtitles>());
-    QVERIFY(!command.value().command.canConvert<QNapiCommand::ShowHelp>());
-    QCOMPARE(command.value()
-                 .command.value<QNapiCommand::DownloadSubtitles>()
+    QVERIFY(std::holds_alternative<QNapiCommand::DownloadSubtitles>(
+        command->command));
+    QVERIFY(!std::holds_alternative<QNapiCommand::ShowHelp>(command->command));
+    QCOMPARE(std::get<QNapiCommand::DownloadSubtitles>(command->command)
                  .movieFilePaths,
              QStringList({movie}));
 
-    const QNapiConfig refined = command.value().refinedConfig;
+    const QNapiConfig refined = command->refinedConfig;
     QVERIFY(refined.generalConfig().quietBatch());
     QCOMPARE(refined.generalConfig().language(), QString("pl"));
     QCOMPARE(refined.generalConfig().backupLanguage(), QString("en"));
@@ -119,24 +115,25 @@ class TestCliArgs : public QObject {
   void helpCommandWins() {
     auto result =
         CliArgParsersExecutor::executeParsers(cliParsers(), {"-h"}, config);
-    auto command = result.as<Maybe<CliArgParser::ParsedCommand>>();
+    auto command = std::get_if<CliArgParser::ParsedCommand>(&result);
     QVERIFY(command);
-    QVERIFY(command.value().command.canConvert<QNapiCommand::ShowHelp>());
+    QVERIFY(std::holds_alternative<QNapiCommand::ShowHelp>(command->command));
   }
 
   void versionCommand() {
     for (const QString &flag : QStringList{"-v", "--version"}) {
       auto result =
           CliArgParsersExecutor::executeParsers(cliParsers(), {flag}, config);
-      auto command = result.as<Maybe<CliArgParser::ParsedCommand>>();
+      auto command = std::get_if<CliArgParser::ParsedCommand>(&result);
       QVERIFY2(command, qPrintable(flag));
-      QVERIFY2(command.value().command.canConvert<QNapiCommand::ShowVersion>(),
-               qPrintable(flag));
+      QVERIFY2(
+          std::holds_alternative<QNapiCommand::ShowVersion>(command->command),
+          qPrintable(flag));
     }
-    QVERIFY(ShowVersionArgParser()
-                .parse({"movie.avi"}, config)
-                .canConvert<CliArgParser::NothingParsed>());
-    Maybe<CliArgParser::HelpInfo> help = ShowVersionArgParser().helpInfo();
+    QVERIFY(std::holds_alternative<CliArgParser::NothingParsed>(
+        ShowVersionArgParser().parse({"movie.avi"}, config)));
+    std::optional<CliArgParser::HelpInfo> help =
+        ShowVersionArgParser().helpInfo();
     QVERIFY(help);
     QCOMPARE(help.value().shortSwitch, QString("-v"));
     QCOMPARE(help.value().longSwitch, QString("--version"));
@@ -145,15 +142,15 @@ class TestCliArgs : public QObject {
   void noCommand() {
     auto result =
         CliArgParsersExecutor::executeParsers(cliParsers(), {"-q"}, config);
-    QVERIFY(result.is<Maybe<CliArgParser::ParsedCommand>>());
-    QVERIFY(!result.as<Maybe<CliArgParser::ParsedCommand>>());
+    QVERIFY(std::holds_alternative<CliArgParser::NothingParsed>(result));
   }
 
   void parseError() {
     auto result = CliArgParsersExecutor::executeParsers(cliParsers(),
                                                         {"-e", "a.b"}, config);
-    QVERIFY(result.is<QString>());
-    QVERIFY(result.as<QString>().contains("a.b"));
+    auto error = std::get_if<CliArgParser::ParseError>(&result);
+    QVERIFY(error);
+    QVERIFY(error->errorMessage.contains("a.b"));
   }
 };
 
