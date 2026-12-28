@@ -35,6 +35,17 @@ it once, then allow it in *System Settings > Privacy & Security > Open Anyway*.
 These runs do not publish anything. A GitHub Release is created only when a version
 tag such as `0.3.0` or `0.3.0-rc1` is pushed.
 
+### macOS package on Codemagic
+
+GitHub often has no free macOS runner, so [Codemagic](https://codemagic.io) builds the
+`.dmg` as well (`codemagic.yaml`). It builds version tags and adds the `.dmg` to the GitHub
+Release when GitHub has not. *Start new build* builds any branch without publishing.
+It needs, in the settings of the application in Codemagic:
+
+* the variable `GITHUB_TOKEN` in the group `github`, marked *Secret*: a fine-grained GitHub
+  token for this repository only, with *Contents: Read and write*
+* the webhook (*Webhooks > Create webhook*), which starts the build of a tag
+
 ## Reporting issues
 
 Please report bugs and feature requests at https://github.com/MikoWhy91/qnapi/issues
