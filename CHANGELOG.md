@@ -19,6 +19,11 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
   turned off in the General options tab (`qnapi/language_tag`). Directory scan
   recognizes such files in the preferred language.
 
+### Changed
+
+- The Windows and macOS packages use Qt 6.12, which needs macOS 14.4 or newer.
+  The Linux packages are built on Ubuntu 24.04, as GitHub is retiring 22.04.
+
 ### Fixed
 
 - Subtitles list, converter, options and About window are readable with a dark

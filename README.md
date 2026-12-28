@@ -24,8 +24,8 @@ is required):
 
 * `qnapi-windows-x64-installer` - Windows installer
 * `qnapi-windows-x64` - Windows version that runs without installing
-* `qnapi-linux-x86_64` - AppImage and Debian package
-* `qnapi-macos` - macOS disk image (Apple silicon)
+* `qnapi-linux-x86_64` - AppImage and Debian package (Ubuntu 24.04 or newer)
+* `qnapi-macos` - macOS disk image (Apple silicon, macOS 14.4 or newer)
 
 The macOS app is not notarized by Apple, so macOS blocks it the first time. Try to open
 it once, then allow it in *System Settings > Privacy & Security > Open Anyway*.

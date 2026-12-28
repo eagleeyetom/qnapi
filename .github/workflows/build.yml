@@ -20,12 +20,13 @@ permissions:
 
 jobs:
   linux:
-    name: Linux (Qt 6, ubuntu-22.04)
-    runs-on: ubuntu-22.04
+    name: Linux (Qt 6, ubuntu-24.04)
+    # not ubuntu-latest: the packages only run on systems at least this new
+    runs-on: ubuntu-24.04
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -96,7 +97,7 @@ jobs:
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
@@ -132,12 +133,12 @@ jobs:
           build/bin/qnapic --version | grep -E "^QNapi ${ver}$"
 
   macos:
-    name: macOS (Qt 6.8)
-    runs-on: macos-15
+    name: macOS (Qt 6.12)
+    runs-on: macos-latest
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -145,7 +146,7 @@ jobs:
 
       - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
         with:
-          version: '6.8.*'
+          version: '6.12.*'
           modules: qt5compat
           cache: true
 
@@ -161,9 +162,10 @@ jobs:
           if [ -n "$QNAPI_DISPLAYABLE_VERSION" ]; then
             extra="-DQNAPI_DISPLAYABLE_VERSION=$QNAPI_DISPLAYABLE_VERSION"
           fi
-          # without a target the app would require the macOS version of the runner
+          # the oldest macOS that Qt 6.12 supports; without a target the app would
+          # require the macOS version of the runner
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 $extra
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.4 $extra
 
       - name: Build
         run: cmake --build build
@@ -223,12 +225,12 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: Windows (Qt 6.8, MSVC)
-    runs-on: windows-2022
+    name: Windows (Qt 6.12, MSVC)
+    runs-on: windows-latest
     env:
       QNAPI_DISPLAYABLE_VERSION: ${{ inputs.displayable_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check displayable tag
         if: inputs.displayable_version != ''
@@ -237,7 +239,7 @@ jobs:
 
       - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
         with:
-          version: '6.8.*'
+          version: '6.12.*'
           arch: win64_msvc2022_64
           modules: qt5compat
           tools: tools_opensslv3_x64

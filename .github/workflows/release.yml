@@ -5,16 +5,13 @@ on:
     # GitHub tag filters are globs, not regexes. [0-9]* matches 0.3.0 and 0.3.0-rc1.
     tags:
       - '[0-9]*.[0-9]*.[0-9]*'
+  # ci.yml already builds the packages of every pull request, so this dry run
+  # is only for changes to the release process itself
   pull_request:
     paths:
-      - '.github/workflows/**'
-      - 'CHANGELOG.md'
-      - 'libqnapi/src/version.h'
-      - 'scripts/**'
-      - 'CMakeLists.txt'
-      - 'debian/**'
-      - 'win32/**'
-      - 'macx/**'
+      - '.github/workflows/release.yml'
+      - 'scripts/release-meta*'
+      - 'scripts/make_src_tarball.sh'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -36,12 +33,12 @@ permissions:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     outputs:
       tags: ${{ steps.plan.outputs.tags }}
       dry_run: ${{ steps.plan.outputs.dry_run }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - id: plan
         env:
@@ -72,7 +69,8 @@ jobs:
               tags="${VER}-rc1 ${VER}"
             fi
           else
-            tags="${VER}-rc1 ${VER}"
+            # one tag is enough here and saves scarce macOS runners
+            tags="${VER}-rc1"
             dry_run=true
           fi
           json=$(printf '%s\n' $tags | jq -R . | jq -s -c .)
@@ -102,7 +100,7 @@ jobs:
   assemble:
     name: Assemble ${{ matrix.tag }}
     needs: [plan, build]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -110,7 +108,7 @@ jobs:
     env:
       TAG: ${{ matrix.tag }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check tag matches QNAPI_VERSION
         run: sh scripts/release-meta.sh check-tag "$TAG"
@@ -174,7 +172,7 @@ jobs:
     name: Publish ${{ matrix.tag }}
     if: needs.plan.outputs.dry_run != 'true'
     needs: [plan, assemble]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         tag: ${{ fromJSON(needs.plan.outputs.tags) }}
@@ -184,7 +182,7 @@ jobs:
       TAG: ${{ matrix.tag }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/download-artifact@v8
         with:
