@@ -15,6 +15,7 @@
 #ifndef SUBTITLE_MATCHER_H
 #define SUBTITLE_MATCHER_H
 
+#include "subconvert/subtitleconverter.h"
 #include "subconvert/subtitleformatsregistry.h"
 
 #include <QFileInfo>
@@ -28,7 +29,9 @@ class SubtitleMatcher : public QObject {
                   bool _changePermissions, QString _changePermissionsTo,
                   bool _languageTagEnabled,
                   const QSharedPointer<const SubtitleFormatsRegistry>
-                      &subtitleFormatsRegistry);
+                      &subtitleFormatsRegistry,
+                  const QSharedPointer<const SubtitleConverter>
+                      &subtitleConverter);
 
   bool matchSubtitles(QString subtitlesTmpFilePath,
                       QString targetMovieFilePath,
@@ -56,6 +59,7 @@ class SubtitleMatcher : public QObject {
   bool languageTagEnabled;
 
   QSharedPointer<const SubtitleFormatsRegistry> subtitleFormatsRegistry;
+  QSharedPointer<const SubtitleConverter> subtitleConverter;
 };
 
 #endif  // SUBTITLE_MATCHER_H

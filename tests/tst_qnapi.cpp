@@ -248,6 +248,65 @@ class TestQNapi : public QObject {
     QVERIFY(QFile::exists(dir.filePath(copyName)));
   }
 
+  void subtitleFileExtension_data() {
+    QTest::addColumn<QByteArray>("content");
+    QTest::addColumn<QString>("suffix");
+    QTest::addColumn<bool>("postProcessing");
+    QTest::addColumn<QString>("format");
+    QTest::addColumn<QString>("extension");
+    QTest::addColumn<QString>("fileName");
+
+    const QByteArray srt = "1\r\n00:00:01,000 --> 00:00:02,000\r\nText\r\n\r\n";
+    const QByteArray mpl2 = "[10][20]Text\n[30][40]Text\n";
+    const QByteArray ssa = "[Script Info]\nTitle: Text\n";
+    QTest::newRow("SRT as txt")
+        << srt << "txt" << false << "" << "" << "ext.pl.srt";
+    QTest::newRow("SRT with BOM as txt")
+        << "\xEF\xBB\xBF" + srt << "txt" << false << "" << "" << "ext.pl.srt";
+    QTest::newRow("SRT as txt, format unchanged")
+        << srt << "txt" << true << "" << "" << "ext.pl.srt";
+    QTest::newRow("SRT as txt, extension chosen by the user")
+        << srt << "txt" << true << "" << "txt" << "ext.pl.txt";
+    QTest::newRow("MPL2 keeps txt")
+        << mpl2 << "txt" << false << "" << "" << "ext.pl.txt";
+    QTest::newRow("MPL2 converted to SRT")
+        << mpl2 << "txt" << true << "srt" << "" << "ext.pl.srt";
+    QTest::newRow("unknown format keeps its extension")
+        << ssa << "ssa" << false << "" << "" << "ext.pl.ssa";
+  }
+
+  void subtitleFileExtension() {
+    QFETCH(QByteArray, content);
+    QFETCH(QString, suffix);
+    QFETCH(bool, postProcessing);
+    QFETCH(QString, format);
+    QFETCH(QString, extension);
+    QFETCH(QString, fileName);
+
+    QTemporaryDir dir;
+    QString moviePath = dir.filePath("ext.avi");
+    TestUtils::writeFile(moviePath, "movie");
+    QNapiConfig cfg =
+        config().setPostProcessingConfig(config()
+                                             .postProcessingConfig()
+                                             .setEnabled(postProcessing)
+                                             .setSubFormat(format)
+                                             .setSubExtension(extension));
+    auto e = engine("A");
+    e->results["pl"] = {{"ext", SUBTITLE_GOOD}};
+    e->fileSuffix = suffix;
+    e->fileContent = content;
+    QNapi napi(cfg, Engines{e});
+    napi.setMoviePath(moviePath);
+    QVERIFY(napi.lookForSubtitles("pl"));
+    napi.listSubtitles();
+    QVERIFY(napi.download(0));
+    QVERIFY(napi.unpack(0));
+    if (napi.ppEnabled()) napi.postProcessSubtitles();
+    QVERIFY(napi.matchSubtitles());
+    QCOMPARE(QDir(dir.path()).entryList({"ext.pl.*"}), QStringList({fileName}));
+  }
+
   void searchStopsAtFirstEngineWithResults() {
     auto a = engine("A");
     auto b = engine("B");

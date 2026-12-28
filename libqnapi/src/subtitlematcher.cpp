@@ -21,7 +21,8 @@ SubtitleMatcher::SubtitleMatcher(
     QString _ppSubExtension, bool _changePermissions,
     QString _changePermissionsTo, bool _languageTagEnabled,
     const QSharedPointer<const SubtitleFormatsRegistry>&
-        subtitleFormatsRegistry)
+        subtitleFormatsRegistry,
+    const QSharedPointer<const SubtitleConverter>& subtitleConverter)
     : noBackup(_noBackup),
       isPostProcessingEnabled(_isPostProcessingEnabled),
       ppSubFormat(_ppSubFormat),
@@ -29,7 +30,8 @@ SubtitleMatcher::SubtitleMatcher(
       changePermissions(_changePermissions),
       changePermissionsTo(_changePermissionsTo),
       languageTagEnabled(_languageTagEnabled),
-      subtitleFormatsRegistry(subtitleFormatsRegistry) {}
+      subtitleFormatsRegistry(subtitleFormatsRegistry),
+      subtitleConverter(subtitleConverter) {}
 
 bool SubtitleMatcher::matchSubtitles(QString subtitlesTmpFilePath,
                                      QString targetMovieFilePath,
@@ -69,18 +71,21 @@ bool SubtitleMatcher::matchSubtitles(QString subtitlesTmpFilePath,
 
 QString SubtitleMatcher::selectTargetExtension(
     QFileInfo subtitlesTmpFileInfo) const {
-  QString targetExtension = subtitlesTmpFileInfo.suffix();
-
   if (isPostProcessingEnabled) {
-    if (!ppSubFormat.isEmpty() && ppSubExtension.isEmpty()) {
-      targetExtension =
-          subtitleFormatsRegistry->select(ppSubFormat)->defaultExtension();
-    } else if (!ppSubExtension.isEmpty()) {
-      targetExtension = ppSubExtension;
+    if (!ppSubExtension.isEmpty()) return ppSubExtension;
+    if (!ppSubFormat.isEmpty()) {
+      return subtitleFormatsRegistry->select(ppSubFormat)->defaultExtension();
     }
   }
 
-  return targetExtension;
+  // some services deliver SubRip subtitles as .txt files
+  QString detectedFormat =
+      subtitleConverter->detectFormat(subtitlesTmpFileInfo.filePath());
+  if (detectedFormat == "SRT") {
+    return subtitleFormatsRegistry->select(detectedFormat)->defaultExtension();
+  }
+
+  return subtitlesTmpFileInfo.suffix();
 }
 
 QString SubtitleMatcher::constructSubtitlePath(QString targetMovieFilePath,
