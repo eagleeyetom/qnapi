@@ -12,6 +12,12 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
+First release published at
+[github.com/eagleeyetom/qnapi](https://github.com/eagleeyetom/qnapi), based on
+version 0.3.0 of the MikoWhy91 fork. Version 0.3.0 was not published there.
+
 ### Added
 
 - Downloaded subtitles get a language code in the file name (e.g.
@@ -26,6 +32,8 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ### Fixed
 
+- Encoding detection no longer takes slightly damaged UTF-8 subtitles for another
+  encoding, which corrupted their characters.
 - Subtitles in the SRT format are saved as `.srt` also when the service delivers
   them as `.txt`, unless another extension is chosen in the options.
 - The options window showed the default target format, SRT, as no conversion, and
@@ -138,6 +146,7 @@ Earlier history is in [`doc/ChangeLog`](doc/ChangeLog) (Polish).
 
 - Loss of colour information during subtitle conversion (#100).
 
-[Unreleased]: https://github.com/MikoWhy91/qnapi/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/eagleeyetom/qnapi/compare/0.3.1...HEAD
+[0.3.1]: https://github.com/eagleeyetom/qnapi/compare/0.2.3...0.3.1
 [0.3.0]: https://github.com/MikoWhy91/qnapi/compare/e8e31be...0.3.0
 [0.2.3]: https://github.com/QNapi/qnapi/releases/tag/0.2.3

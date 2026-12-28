@@ -3,7 +3,7 @@
 ; makensis /DAPPVER=x.y.z overrides the version (CI/release pass the
 ; displayable version from version.h or -DQNAPI_DISPLAYABLE_VERSION)
 !ifndef APPVER
-  !define APPVER "0.3.0"
+  !define APPVER "0.3.1"
 !endif
 !define APPNAMEANDVERSION "${APPNAME} ${APPVER}"
 
